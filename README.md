@@ -76,6 +76,17 @@ Hay más capturas (rutas, ajustes, «Acerca de» y versiones con letra grande) e
 - **Seguridad del movimiento:** el ESP32 para si pasan 350 ms sin órdenes o si se pierde el Bluetooth; freno corto, rampa de arranque y tope de potencia del 85 % para que el BMS no corte.
 - **Historial de paradas** (Ajustes → Diagnóstico) y respaldo ZIP de todas las rutas.
 
+## Tecnologías
+
+| Parte | Tecnología |
+|---|---|
+| App (cerebro) | Android en Java, interfaz en HTML, CSS y JavaScript dentro de una WebView, voz (texto a voz) y giroscopio del celular |
+| Robot (tracción) | ESP32 programado en C++ con Arduino, Bluetooth clásico (SPP) con protocolo propio ROGY42 |
+| Visitante | Servidor web local en el celular (puerto 8765) y código QR, sin internet |
+| Electrónica | 2 × TB6612FNG, pack 4S Li-ion con BMS, reductores XL4005, placa perforada soldada |
+| Diseño | Autodesk Fusion (soporte del celular) y diagramas de conexión generados con Python |
+| Pruebas | Java, C++ (g++ o Visual Studio), Node.js y Python con Playwright |
+
 ## Hardware y conexiones
 
 ESP32 DevKit V1 · 2 × TB6612FNG · 4 motores DC de 5 V con ruedas mecanum · pack 4S Li-ion con BMS · 3 reductores XL4005 a 5 V.
@@ -100,9 +111,11 @@ Todas las tablas de pines, las reglas de seguridad eléctrica y los diagramas es
 | `CHANGELOG.md` | Registro de versiones: cómo avanzó ROGY, versión por versión. |
 | `CONTEXTO.md` | Contexto técnico para modificar el código: pines, protocolo, historial de versiones y reglas. |
 
-## Compilar
+## Instalar y ejecutar
 
-**App:** abrir `Android/` en Android Studio (JDK 21) → Build → Generate APKs.
+**Usar la app:** descarga `ROGY_4.9.12.apk` desde [Releases](https://github.com/LuisSiguasTrillo584/ROGY/releases) e instálala en un celular con Android 8.0 o superior. Con el robot encendido, conéctate desde la app por Bluetooth. El manual paso a paso está en [LEEME_PRIMERO.md](LEEME_PRIMERO.md).
+
+**Compilar la app:** abrir `Android/` en Android Studio (JDK 21) → Build → Generate APKs.
 
 > La llave de firma **no está en el repositorio** (a propósito). Sin ella, `build.gradle` no encuentra `Firma_privada/`: para compilar tu propia copia, crea tu llave o quita el bloque `signingConfigs` en tu copia. Una APK firmada con otra llave no se instala encima de la original.
 
@@ -119,6 +132,16 @@ python Pruebas\run_tests.py build\json.jar
 - Lógica Java, rumbo, misiones y la versión 4.9.
 - Interfaz con Playwright y Edge: `python Pruebas\ui49_test.py` y `python Pruebas\ruta_llega_test.py`.
 - La integración app ↔ firmware (`firmware_bridge.cpp`) solo corre en Linux o MSYS2.
+
+## Estado actual y próximos pasos
+
+**Estado:** prototipo funcional (app 4.9.12 · firmware 4.5.1). Recorrió con éxito la ruta BASE → punto de llamada → aula M803 en los pasillos de UTEC ([video](docs/videos/prueba-exitosa-ruta-base-usuario-m803.mp4)). Las pruebas son siempre acompañadas.
+
+**Próximos pasos:**
+- Motores con encoder, para medir la distancia real en vez de calibrar por tiempo.
+- Imprimir y montar el soporte del celular ya diseñado.
+- Instalar el fusible previsto y medir la carga de la batería del robot.
+- Activar los sensores ultrasónicos ya cableados, para frenar ante obstáculos.
 
 ## Equipo
 

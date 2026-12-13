@@ -34,3 +34,16 @@ desktop.ini
 /.claude/
 /CLAUDE.md
 /PROMPT_inicio_Claude_Code.md
+
+# --- Variables de entorno y credenciales (el proyecto hoy no usa ninguna) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+google-services.json
+GoogleService-Info.plist
+
+# --- Dependencias de herramientas ---
+node_modules/
+.venv/
