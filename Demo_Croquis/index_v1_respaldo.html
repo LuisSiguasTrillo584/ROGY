@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Demo: dibujar rutas de ROGY como croquis con tramos por tiempo o metros y giros por ángulo.">
+<title>ROGY · Croquis de rutas (demo)</title>
+<style>
+:root{
+  --bg:#07080b;--panel:#0e1015;--line:#1f232d;--ink:#e9edf4;--mute:#8a92a5;--ghost:#3b404b;--grid:#12151c;--grid2:#1a1e27;
+  --route:#39ff14;--point:#2f6bff;--sel:#ffffff;
+  --a45:#ffe600;--a90:#00e5ff;--a135:#ff8a00;--a180:#ff2bd6;--aot:#a259ff;
+  --r:10px;color-scheme:dark;
+}
+:root[data-theme=light]{
+  --bg:#f6f7f9;--panel:#ffffff;--line:#e2e5eb;--ink:#121418;--mute:#5d6577;--ghost:#cdd1d8;--grid:#eceef2;--grid2:#dfe2e8;
+  --route:#12b300;--point:#2257e6;--sel:#000000;
+  --a45:#c9a800;--a90:#00a8c8;--a135:#e06f00;--a180:#d1009f;--aot:#7d3cff;color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;grid-template-columns:380px 1fr;grid-template-rows:auto 1fr;height:100dvh;-webkit-tap-highlight-color:transparent}
+header{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:15px;margin:0;letter-spacing:.02em}
+header h1 span{color:var(--mute);font-weight:400}
+header .sp{flex:1}
+button,select,input{font:inherit;color:inherit}
+.btn{background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;min-height:36px;transition:border-color .15s,background .15s,transform .1s}
+.btn:hover{border-color:var(--mute)}
+.btn:active{transform:scale(.97)}
+.btn.danger{color:#ff4d5e;border-color:color-mix(in srgb,#ff4d5e 40%,var(--line))}
+.btn.danger:hover{border-color:#ff4d5e}
+.calc{margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:var(--r)}
+.calc .res{font-size:13px;margin:8px 0 0}
+.calc .res b{color:var(--route)}
+.places{display:flex;flex-direction:column;gap:6px}
+.pl{display:grid;grid-template-columns:14px 74px 1fr auto;gap:8px;align-items:center;font-size:13px}
+.pl .sq{width:12px;height:12px;border:2.5px solid var(--point);border-radius:2px}
+.pl .sq.fx{background:var(--point)}
+.pl small{color:var(--mute);font-size:11px;display:block}
+.pl select{min-height:32px;padding:4px 6px;font-size:14px}
+.pl .btn{min-height:32px;padding:4px 8px;font-size:12px}
+.btn.on{border-color:var(--route);color:var(--route)}
+aside{border-right:1px solid var(--line);background:var(--panel);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:0 0 8px;font-weight:600}
+.routes{display:flex;flex-direction:column;gap:6px}
+.rt{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);cursor:pointer;text-align:left;background:transparent;width:100%}
+.rt .dot{width:10px;height:10px;border-radius:50%;background:var(--ghost);flex:none}
+.rt.on{border-color:var(--route)}
+.rt.on .dot{background:var(--route);box-shadow:0 0 8px var(--route)}
+.rt small{color:var(--mute);margin-left:auto}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);flex:1;min-width:90px}
+select,input[type=number],input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 8px;min-height:36px;width:100%;font-size:16px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.quick .btn{padding:8px 4px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1}
+.quick .btn b{font-size:17px}
+.quick .t45{color:var(--a45)}.quick .t90{color:var(--a90)}.quick .t135{color:var(--a135)}.quick .t180{color:var(--a180)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.st{display:grid;grid-template-columns:26px 1fr 84px auto;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:var(--r);border-left:4px solid var(--c,var(--route))}
+.st.sel{border-color:var(--sel);border-left-color:var(--c,var(--route))}
+.st .n{color:var(--mute);font-size:12px;text-align:center}
+.st .lbl{font-size:13px;cursor:pointer}
+.st .lbl small{display:block;color:var(--mute);font-size:11px}
+.st input{padding:5px 6px;min-height:32px}
+.st .ops{display:flex;gap:2px}
+.st .ops button{background:none;border:0;color:var(--mute);cursor:pointer;width:26px;height:30px;border-radius:6px}
+.st .ops button:hover{color:var(--ink);background:var(--line)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.sum{font-size:12px;color:var(--mute)}
+.sum b{color:var(--ink)}
+main{position:relative;overflow:hidden}
+svg{width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+.hud .btn{background:var(--panel)}
+.status{position:absolute;right:12px;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--mute);max-width:60%}
+.status b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;transition:opacity .2s,transform .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+svg text{font-family:inherit}
+.seg{cursor:pointer}
+@media (max-width:820px){
+  body{grid-template-columns:1fr;grid-template-rows:auto 46vh 1fr}
+  main{grid-row:2;border-bottom:1px solid var(--line)}
+  aside{grid-row:3;border-right:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ROGY · Croquis de rutas <span>— demo</span></h1>
+  <div class="sp"></div>
+  <button class="btn" id="unitBtn" title="Cambiar unidad de los tramos">Unidad: segundos</button>
+  <button class="btn" id="themeBtn" title="Cambiar fondo">Fondo oscuro</button>
+</header>
+
+<aside>
+  <section>
+    <h2>Rutas</h2>
+    <div class="routes" id="routes"></div>
+    <div class="row" style="margin-top:8px">
+      <label>Desde<select id="srcSel"></select></label>
+      <label>Hasta<select id="dstSel"></select></label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="addRoute">+ Nueva ruta</button>
+      <button class="btn" id="ghostBtn">Ver otras rutas: sí</button>
+      <button class="btn danger" id="delRoute">Borrar ruta</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Plano de lugares</h2>
+    <p class="sum" style="margin:0 0 8px">Arrastra los cuadros azules del croquis para dejar cada lugar donde está en la realidad (p. ej. BASE al norte, AULA 1 al sur). Todas las rutas se dibujan sobre este mismo plano.</p>
+    <div class="places" id="places"></div>
+    <button class="btn" id="freeAll" style="margin-top:8px">Soltar todos (ubicación automática)</button>
+  </section>
+
+  <section>
+    <h2>Orientación</h2>
+    <div class="row">
+      <label>Arriba del croquis<select id="mapUp">
+        <option value="N">Norte</option><option value="front">Frente de ROGY en BASE</option>
+      </select></label>
+    </div>
+    <p class="sum" style="margin:8px 0 6px">Referencias (opcional): qué hay hacia cada lado en tu edificio.</p>
+    <div class="row">
+      <label>Norte<input type="text" id="refN" maxlength="24" placeholder="p. ej. puerta principal"></label>
+      <label>Este<input type="text" id="refE" maxlength="24" placeholder="p. ej. ventanas"></label>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <label>Sur<input type="text" id="refS" maxlength="24" placeholder="p. ej. escaleras"></label>
+      <label>Oeste<input type="text" id="refO" maxlength="24" placeholder="p. ej. ascensor"></label>
+    </div>
+    <p class="sum" style="margin-top:8px">«Avanzar» siempre es hacia el frente de ROGY. Cada tramo indica hacia qué punto cardinal va.</p>
+  </section>
+
+  <section>
+    <h2>Agregar paso</h2>
+    <div class="row" style="margin-bottom:8px">
+      <label><span>Tramo (<span id="unitLbl">s</span>)</span><input type="number" id="qVal" value="3" min="0.1" step="0.5" inputmode="decimal"></label>
+      <label>Potencia %<input type="number" id="qPow" value="45" min="10" max="100" step="5" inputmode="numeric"></label>
+    </div>
+    <div class="quick">
+      <button class="btn" data-mv="F"><b>↑</b>Avanzar</button>
+      <button class="btn" data-mv="B"><b>↓</b>Retroceder</button>
+      <button class="btn" data-mv="L"><b>←</b>Lateral izq.</button>
+      <button class="btn" data-mv="R"><b>→</b>Lateral der.</button>
+      <button class="btn t90" data-tn="-90"><b>↰</b>90° izq.</button>
+      <button class="btn t90" data-tn="90"><b>↱</b>90° der.</button>
+      <button class="btn t180" data-tn="180"><b>↻</b>180°</button>
+      <button class="btn t45" data-tn="45"><b>↗</b>45° der.</button>
+      <button class="btn t45" data-tn="-45"><b>↖</b>45° izq.</button>
+      <button class="btn t135" data-tn="135"><b>↘</b>135° der.</button>
+      <button class="btn t135" data-tn="-135"><b>↙</b>135° izq.</button>
+      <button class="btn" id="customTurn"><b>∠</b>Otro giro</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Pasos de <span id="rtName"></span></h2>
+    <ol class="steps" id="steps"></ol>
+    <p class="sum" id="sum"></p>
+  </section>
+
+  <section>
+    <h2>Calibración: 1 segundo = ¿cuántos metros?</h2>
+    <div class="row">
+      <label>1 s equivale a (m)<input type="number" id="mps" min="0.01" max="5" step="0.01" inputmode="decimal"></label>
+      <label>Medido a potencia %<input type="number" id="calPow" min="10" max="100" step="5" inputmode="numeric"></label>
+    </div>
+    <div class="calc">
+      <p class="sum" style="margin:0 0 8px">Mídelo en el piso real: haz que ROGY avance unos segundos, mide con wincha y escribe los dos valores.</p>
+      <div class="row">
+        <label>Avanzó (s)<input type="number" id="calSec" value="10" min="0.5" step="0.5" inputmode="decimal"></label>
+        <label>Recorrió (m)<input type="number" id="calM" min="0.01" step="0.01" placeholder="p. ej. 2.7" inputmode="decimal"></label>
+      </div>
+      <p class="res" id="calRes"></p>
+      <button class="btn" id="calApply" style="width:100%;margin-top:8px">Usar esta calibración</button>
+    </div>
+    <p class="sum">A otra potencia se calcula en proporción (al doble de potencia, el doble de metros). Es aproximado: la batería y el piso cambian la distancia; recalibra si cambian.</p>
+  </section>
+
+  <section>
+    <h2>Colores de giro</h2>
+    <div class="legend">
+      <span><i style="background:var(--a45)"></i>45°</span>
+      <span><i style="background:var(--a90)"></i>90°</span>
+      <span><i style="background:var(--a135)"></i>135°</span>
+      <span><i style="background:var(--a180)"></i>180°</span>
+      <span><i style="background:var(--aot)"></i>Otro ángulo</span>
+      <span><i style="background:var(--point);border-radius:2px"></i>Punto (BASE, USUARIO…)</span>
+    </div>
+  </section>
+
+  <section>
+    <button class="btn" id="exportBtn" style="width:100%">Copiar pasos en formato de la app (JSON)</button>
+  </section>
+</aside>
+
+<main>
+  <svg id="map" aria-label="Croquis de la ruta"></svg>
+  <div class="status" id="status"></div>
+  <div class="hud">
+    <button class="btn" id="playBtn">▶ Simular recorrido</button>
+    <button class="btn" id="fitBtn">Encuadrar</button>
+  </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+const POINTS=['BASE','USUARIO','AULA 1','AULA 2'];
+const KEY='rogyCroquisDemo1';
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+
+let S=load()||{
+  unit:'s',theme:'dark',ghost:true,mps:0.27,calPow:45,active:0,
+  routes:[
+    {source:'BASE',target:'USUARIO',steps:[mv('F',5),tn(90),mv('F',3),tn(-90),mv('F',3)]},
+    {source:'USUARIO',target:'AULA 1',steps:[tn(90),mv('F',4),tn(-90),mv('F',6)]},
+    {source:'AULA 1',target:'BASE',steps:[tn(180),mv('F',6),tn(90),mv('F',7),tn(-90),mv('F',8)]}
+  ]
+};
+let sel=-1, view=null, anim=null, geo=null, drag=null;
+
+function mv(d,s,p=45){return{type:'move',direction:d,seconds:s,power:p}}
+function tn(deg,p=35){return{type:'turn',degrees:deg,power:p}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}}
+/* El croquis se redibuja al cambiar el tamaño de la ventana. */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+const fmt=n=>(Math.round(n*10)/10).toLocaleString('es-PE');
+const fmt2=n=>(Math.round(n*100)/100).toLocaleString('es-PE');
+if(S.mps===undefined){S.mps=Math.round((S.vMax||0.6)*0.45*100)/100;S.calPow=45;delete S.vMax}
+S.startH??=0;S.places??={};S.mapUp??='N';S.refs??={N:'',E:'',S:'',O:''};
+const speed=p=>S.mps*p/S.calPow;
+/* Rumbo absoluto: 0 = Norte, 90 = Este (sentido horario). El dibujo se gira «rot» grados si arriba es el frente de ROGY. */
+const rot=()=>S.mapUp==='front'?S.startH:0;
+const norm=a=>((a%360)+360)%360;
+const CARD=['Norte','Noreste','Este','Sureste','Sur','Suroeste','Oeste','Noroeste'];
+const REFKEY={0:'N',90:'E',180:'S',270:'O'};
+function cardinal(a){a=norm(a);const i=Math.round(a/45)%8,off=Math.round(a-i*45);
+  let t=CARD[i];if(Math.abs(off)>=3&&Math.abs(off)<=357)t+=` ${off>0?'+':''}${off>180?off-360:off}°`;
+  const ref=S.refs[REFKEY[i*45]];if(ref&&Math.abs(off)<3)t+=` (${esc(ref)})`;return t}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const DIROFF={F:0,R:90,B:180,L:-90};
+const amount=st=>S.unit==='s'?`${fmt(st.seconds)} s`:`${fmt(meters(st))} m`;
+const meters=st=>st.seconds*speed(st.power);
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function turnVar(deg){const a=Math.abs(deg);return a===45?'--a45':a===90?'--a90':a===135?'--a135':a===180?'--a180':'--aot'}
+const DIRTXT={F:'Avanzar',B:'Retroceder',L:'Lateral izquierda',R:'Lateral derecha'};
+const DIRARROW={F:'↑',B:'↓',L:'←',R:'→'};
+
+/* ---------- geometría: heading 0 = adelante (arriba), positivo = a la derecha ---------- */
+function walk(route,start){
+  let x=start.x,y=start.y,h=start.h;const out=[];
+  route.steps.forEach((st,i)=>{
+    if(st.type==='move'){
+      const m=meters(st),r=h*Math.PI/180;
+      const fx=Math.sin(r),fy=Math.cos(r);           // adelante
+      const rx=Math.cos(r),ry=-Math.sin(r);          // derecha
+      let dx=0,dy=0;
+      if(st.direction==='F'){dx=fx*m;dy=fy*m}
+      if(st.direction==='B'){dx=-fx*m;dy=-fy*m}
+      if(st.direction==='R'){dx=rx*m;dy=ry*m}
+      if(st.direction==='L'){dx=-rx*m;dy=-ry*m}
+      out.push({i,kind:'move',x0:x,y0:y,x1:x+dx,y1:y+dy,h,st});x+=dx;y+=dy;
+    }else{
+      out.push({i,kind:'turn',x0:x,y0:y,h0:h,h1:h+st.degrees,st});h+=st.degrees;
+    }
+  });
+  return{parts:out,end:{x,y,h}};
+}
+/* Plano: un lugar «fijo» tiene posición guardada (metros, Norte arriba). Los demás salen encadenando rutas.
+   Rumbo de salida de un lugar: el elegido, o si es automático, el rumbo con que llegó ROGY (BASE usa su frente). */
+function toDraw(x,y){const a=rot()*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return{x:x*c-y*s,y:y*c+x*s}}
+function toWorld(x,y){const a=rot()*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return{x:x*c+y*s,y:y*c-x*s}}
+function layout(){
+  const R=rot(),pose={},res=[];
+  for(const n of POINTS){const P=S.places[n];if(P&&P.x!=null){pose[n]={...toDraw(P.x,P.y),h:null,fixed:true}}}
+  if(!pose.BASE)pose.BASE={x:0,y:0,h:null};
+  for(const n of POINTS){if(!pose[n])continue;const hs=n==='BASE'?S.startH:S.places[n]?.h;if(hs!=null&&hs!=='')pose[n].h=Number(hs)-R}
+  for(let pass=0;pass<4;pass++){
+    S.routes.forEach((r,k)=>{
+      if(res[k])return;
+      let st=pose[r.source];
+      if(!st&&pass<3)return;
+      if(st&&st.h==null&&pass<2)return;          // espera a saber con qué rumbo llega
+      st=st?{...st,h:st.h??S.startH-R}:{x:0,y:0,h:S.startH-R};
+      const w=walk(r,st);res[k]=w;
+      const t=pose[r.target];
+      if(!t)pose[r.target]={...w.end,auto:true};
+      else{if(t.h==null)t.h=w.end.h;w.gap=Math.hypot(t.x-w.end.x,t.y-w.end.y);w.to=t}
+    });
+  }
+  return{pose,res};
+}
+
+/* ---------- dibujo ---------- */
+function E(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e}
+function fitView(L){
+  const xs=[],ys=[];
+  Object.values(L.pose).forEach(p=>{xs.push(p.x);ys.push(p.y)});
+  L.res.forEach(w=>w&&w.parts.forEach(p=>{xs.push(p.x0);ys.push(p.y0);if(p.kind==='move'){xs.push(p.x1);ys.push(p.y1)}}));
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  view={cx:(minX+maxX)/2,cy:(minY+maxY)/2,w:Math.max(maxX-minX,2),h:Math.max(maxY-minY,2)};
+}
+function draw(){
+  const svg=$('map');svg.innerHTML='';
+  const L=layout();if(!view)fitView(L);
+  const W=svg.clientWidth||800,H=svg.clientHeight||600,pad=70;
+  const k=Math.min((W-pad*2)/view.w,(H-pad*2)/view.h);
+  const X=x=>W/2+(x-view.cx)*k,Y=y=>H/2-(y-view.cy)*k;
+  geo={W,H,k};
+
+  // cuadrícula en metros
+  const step=k>40?1:k>12?5:10;
+  const g=E('g',{},svg);
+  const x0=Math.floor((view.cx-W/2/k)/step)*step,x1=view.cx+W/2/k;
+  const y0=Math.floor((view.cy-H/2/k)/step)*step,y1=view.cy+H/2/k;
+  for(let x=x0;x<=x1;x+=step)E('line',{x1:X(x),y1:0,x2:X(x),y2:H,stroke:css(x%(step*5)===0?'--grid2':'--grid'),'stroke-width':1},g);
+  for(let y=y0;y<=y1;y+=step)E('line',{x1:0,y1:Y(y),x2:W,y2:Y(y),stroke:css(y%(step*5)===0?'--grid2':'--grid'),'stroke-width':1},g);
+  // barra de escala
+  const sb=E('g',{},svg);E('line',{x1:W-20-step*k,y1:H-22,x2:W-20,y2:H-22,stroke:css('--mute'),'stroke-width':2},sb);
+  const st=E('text',{x:W-20-step*k/2,y:H-30,'text-anchor':'middle','font-size':11,fill:css('--mute')},sb);st.textContent=step+' m';
+
+  // rutas: primero las inactivas (gris), al final la activa (neón)
+  const order=S.routes.map((_,i)=>i).filter(i=>i!==S.active);order.push(S.active);
+  order.forEach(ri=>{
+    const w=L.res[ri];if(!w)return;
+    const on=ri===S.active;if(!on&&!S.ghost)return;
+    const grp=E('g',{opacity:on?1:.9},svg);
+    const ghost=css('--ghost'),route=css('--route');
+    if(on){ // halo neón
+      w.parts.filter(p=>p.kind==='move').forEach(p=>E('line',{x1:X(p.x0),y1:Y(p.y0),x2:X(p.x1),y2:Y(p.y1),stroke:route,'stroke-width':12,'stroke-linecap':'round',opacity:.18},grp));
+    }
+    w.parts.forEach(p=>{
+      if(p.kind!=='move')return;
+      const isSel=on&&p.i===sel;
+      const ln=E('line',{x1:X(p.x0),y1:Y(p.y0),x2:X(p.x1),y2:Y(p.y1),stroke:on?(isSel?css('--sel'):route):ghost,'stroke-width':on?(isSel?6:4):3,'stroke-linecap':'round','stroke-dasharray':p.st.direction==='F'?'':'8 6',class:on?'seg':''},grp);
+      if(on){
+        ln.addEventListener('click',()=>{sel=p.i;render()});
+        // flecha de sentido + etiqueta
+        const mx=(X(p.x0)+X(p.x1))/2,my=(Y(p.y0)+Y(p.y1))/2;
+        const ang=Math.atan2(Y(p.y1)-Y(p.y0),X(p.x1)-X(p.x0))*180/Math.PI;
+        E('path',{d:'M-6,-6 L4,0 L-6,6',fill:'none',stroke:isSel?css('--sel'):route,'stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round',transform:`translate(${mx},${my}) rotate(${ang})`},grp);
+        const lab=amount(p.st);
+        const horiz=Math.abs(Math.sin(ang*Math.PI/180))<.5;
+        const tx=mx+(horiz?0:14),ty=my+(horiz?-12:4);
+        const t=E('text',{x:tx,y:ty,'font-size':12,'font-weight':600,fill:css('--ink'),'text-anchor':horiz?'middle':'start','paint-order':'stroke',stroke:css('--bg'),'stroke-width':4},grp);t.textContent=lab;
+      }
+    });
+    // giros: círculo coloreado por ángulo
+    const tl={};w.parts.forEach(p=>{if(p.kind==='turn'){const key=p.x0.toFixed(3)+','+p.y0.toFixed(3);tl[key]=(tl[key]||0)+1;p.stack=tl[key]-1}});
+    w.parts.forEach(p=>{
+      if(p.kind!=='turn')return;
+      const c=on?css(turnVar(p.st.degrees)):ghost,isSel=on&&p.i===sel;
+      const cx=X(p.x0)+p.stack*30,cy=Y(p.y0);
+      const tg=E('g',{class:on?'seg':''},grp);
+      if(on)E('circle',{cx,cy,r:19,fill:c,opacity:.18},tg);
+      E('circle',{cx,cy,r:13,fill:css('--bg'),stroke:isSel?css('--sel'):c,'stroke-width':isSel?4:3},tg);
+      // arco que muestra el ángulo girado
+      if(on){
+        const r=8,a0=(p.h0-90)*Math.PI/180,a1=(p.h1-90)*Math.PI/180;
+        const big=Math.abs(p.st.degrees)>180?1:0,sw=p.st.degrees>0?1:0;
+        const pa=Math.abs(p.st.degrees)>=360?'':`M${cx+r*Math.cos(a0)},${cy+r*Math.sin(a0)} A${r},${r} 0 ${big} ${sw} ${cx+r*Math.cos(a1)},${cy+r*Math.sin(a1)}`;
+        if(pa)E('path',{d:pa,fill:'none',stroke:c,'stroke-width':2.5,'stroke-linecap':'round'},tg);
+        E('circle',{cx:cx+r*Math.cos(a1),cy:cy+r*Math.sin(a1),r:2.6,fill:c},tg);
+        const t=E('text',{x:cx+20,y:cy-14,'font-size':11,'font-weight':700,fill:c,'paint-order':'stroke',stroke:css('--bg'),'stroke-width':4},tg);
+        t.textContent=(p.st.degrees>0?'↱ ':'↰ ')+Math.abs(p.st.degrees)+'°';
+        tg.addEventListener('click',()=>{sel=p.i;render()});
+      }
+    });
+    // cierre: si la ruta llega a un punto ya conocido y no coincide
+    if(on&&w.gap>0.05){
+      E('line',{x1:X(w.end.x),y1:Y(w.end.y),x2:X(w.to.x),y2:Y(w.to.y),stroke:css('--a135'),'stroke-width':2,'stroke-dasharray':'3 5'},grp);
+    }
+  });
+
+  // brújula y referencias en los bordes
+  const R=rot(),cg=E('g',{transform:`translate(40,40)`},svg);
+  E('circle',{r:24,fill:css('--panel'),stroke:css('--line'),'stroke-width':1.5},cg);
+  const ng=E('g',{transform:`rotate(${-R})`},cg);
+  E('path',{d:'M0,-19 L6,0 L-6,0 Z',fill:'#ff3b3b'},ng);E('path',{d:'M0,19 L6,0 L-6,0 Z',fill:css('--mute')},ng);
+  [['N',0],['E',90],['S',180],['O',270]].forEach(([l,a])=>{
+    const ra=(a-R)*Math.PI/180,tx=E('text',{x:33*Math.sin(ra),y:-33*Math.cos(ra)+4,'text-anchor':'middle','font-size':11,'font-weight':800,fill:l==='N'?'#ff3b3b':css('--mute')},cg);tx.textContent=l;
+    // etiqueta en el borde del croquis
+    const dx=Math.sin(ra),dy=-Math.cos(ra),m=22;
+    const tt=Math.min(Math.abs(dx)>1e-6?(W/2-m)/Math.abs(dx):1e9,Math.abs(dy)>1e-6?(H/2-m)/Math.abs(dy):1e9);
+    const ex=W/2+dx*tt,ey=Math.max(H/2+dy*tt,58),name={N:'Norte',E:'Este',S:'Sur',O:'Oeste'}[l],ref=S.refs[l];
+    const lab=E('text',{x:ex,y:ey+4,'text-anchor':dx>.5?'end':dx<-.5?'start':'middle','font-size':11,'font-weight':700,fill:css('--mute'),opacity:.85,'paint-order':'stroke',stroke:css('--bg'),'stroke-width':4},svg);
+    lab.textContent=(dy<-.5?'↑ ':dy>.5?'↓ ':dx>0?'':'← ')+name+(ref?' · '+ref:'')+(dx>.5&&Math.abs(dy)<=.5?' →':'');
+  });
+  // frente de ROGY en BASE
+  if(L.pose.BASE){const b=L.pose.BASE,a=S.startH-R;
+    const fg=E('g',{transform:`translate(${X(b.x)},${Y(b.y)}) rotate(${a})`},svg);
+    E('line',{x1:0,y1:-16,x2:0,y2:-40,stroke:css('--point'),'stroke-width':2.5,'stroke-linecap':'round'},fg);
+    E('path',{d:'M-6,-34 L0,-42 L6,-34',fill:'none',stroke:css('--point'),'stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round'},fg);
+    const ft=E('text',{x:0,y:-48,'text-anchor':'middle','font-size':10,'font-weight':700,fill:css('--point'),transform:`rotate(${-a} 0 -48)`,'paint-order':'stroke',stroke:css('--bg'),'stroke-width':4},fg);ft.textContent='FRENTE';
+  }
+  // puntos
+  for(const [name,p] of Object.entries(L.pose)){
+    const r=S.routes[S.active],hot=r&&(name===r.source||name===r.target);
+    const s=hot?24:18;
+    const pr=E('rect',{x:X(p.x)-s/2,y:Y(p.y)-s/2,width:s,height:s,rx:3,fill:hot?css('--point'):'none',stroke:css('--point'),'stroke-width':3,opacity:hot?1:.7,style:'cursor:grab'},svg);
+    if(p.fixed)E('circle',{cx:X(p.x)-s/2,cy:Y(p.y)-s/2,r:3.5,fill:css('--ink')},svg); // marca de «fijo»
+    E('rect',{x:X(p.x)-22,y:Y(p.y)-22,width:44,height:44,fill:'transparent',style:'cursor:grab'},svg).addEventListener('pointerdown',ev=>startDrag(ev,name));
+    const t=E('text',{x:X(p.x)+s/2+6,y:Y(p.y)+4,'font-size':12,'font-weight':700,fill:css('--point'),'paint-order':'stroke',stroke:css('--bg'),'stroke-width':4},svg);t.textContent=name;
+  }
+  // robot en simulación
+  if(anim&&anim.pose){
+    const p=anim.pose;
+    E('path',{d:'M0,-13 L9,9 L0,4 L-9,9 Z',fill:css('--ink'),stroke:css('--route'),'stroke-width':2,transform:`translate(${X(p.x)},${Y(p.y)}) rotate(${p.h})`},svg);
+  }
+  status(L);
+}
+function status(L){
+  const w=L.res[S.active],r=S.routes[S.active];let msg='';
+  if(!r){$('status').innerHTML='Sin rutas';return}
+  if(anim&&anim.label)msg=`<b>${anim.label}</b>`;
+  else if(w&&w.gap!==undefined)msg=w.gap>0.05?`Termina a <b>${fmt(w.gap)} m</b> de ${r.target} ${w.to.fixed?'(según tu plano)':'(según otra ruta)'}: ajusta tiempos o giros`:`Llega a <b>${r.target}</b> ✓`;
+  else msg=`${r.source} → <b>${r.target}</b>`;
+  $('status').innerHTML=msg;
+}
+
+/* ---------- panel ---------- */
+function render(){
+  document.documentElement.dataset.theme=S.theme;
+  $('themeBtn').textContent=S.theme==='dark'?'Fondo oscuro':'Fondo claro';
+  $('unitBtn').textContent='Unidad: '+(S.unit==='s'?'segundos':'metros');
+  $('unitLbl').textContent=S.unit;
+  $('ghostBtn').textContent='Ver otras rutas: '+(S.ghost?'sí':'no');
+  renderPlaces();$('mapUp').value=S.mapUp;for(const k of 'NESO')$('ref'+k).value=S.refs[k]||'';
+  $('mps').value=S.mps;$('calPow').value=S.calPow;$('delRoute').disabled=!S.routes.length;calcPreview();
+  // rutas
+  const rl=$('routes');rl.innerHTML='';
+  S.routes.forEach((r,i)=>{
+    const b=document.createElement('button');b.className='rt'+(i===S.active?' on':'');
+    b.innerHTML=`<span class="dot"></span><span>${r.source} → ${r.target}</span><small>${r.steps.length} pasos</small>`;
+    b.onclick=()=>{S.active=i;sel=-1;stopAnim();save();render()};rl.append(b);
+  });
+  const r=S.routes[S.active];
+  for(const [id,key] of [['srcSel','source'],['dstSel','target']]){
+    const s=$(id);s.innerHTML=POINTS.map(p=>`<option${r&&r[key]===p?' selected':''}>${p}</option>`).join('');
+    s.onchange=()=>{r[key]=s.value;view=null;save();render()};
+  }
+  $('rtName').textContent=r?`${r.source} → ${r.target}`:'';
+  // pasos
+  const ol=$('steps');ol.innerHTML='';
+  const AW=r?layout().res[S.active]:null,abs={};
+  if(AW)AW.parts.forEach(p=>{abs[p.i]=p.kind==='move'?p.h+rot()+DIROFF[p.st.direction]:p.h1+rot()});
+  let tSec=0,tM=0;
+  (r?r.steps:[]).forEach((st,i)=>{
+    const li=document.createElement('li');li.className='st'+(i===sel?' sel':'');
+    let name,sub,val;
+    if(st.type==='move'){
+      li.style.setProperty('--c',css('--route'));
+      name=`${DIRARROW[st.direction]} ${DIRTXT[st.direction]}`;sub=`${amount(st)} · ${st.power} % · hacia ${abs[i]!==undefined?cardinal(abs[i]):'?'}`;
+      val=S.unit==='s'?st.seconds:Math.round(meters(st)*100)/100;tSec+=st.seconds;tM+=meters(st);
+    }else{
+      li.style.setProperty('--c',css(turnVar(st.degrees)));
+      name=`${st.degrees>0?'↱ Giro derecha':'↰ Giro izquierda'}`;sub=`${Math.abs(st.degrees)}° · ${st.power} % · queda mirando al ${abs[i]!==undefined?cardinal(abs[i]):'?'}`;val=st.degrees;
+    }
+    li.innerHTML=`<span class="n">${i+1}</span><span class="lbl">${name}<small>${sub}</small></span><input type="number" step="${st.type==='move'?0.5:15}" value="${val}" aria-label="${st.type==='move'?(S.unit==='s'?'Segundos':'Metros'):'Grados (+ derecha, − izquierda)'}"><span class="ops"><button title="Subir">↑</button><button title="Bajar">↓</button><button title="Borrar">✕</button></span>`;
+    li.querySelector('.lbl').onclick=()=>{sel=sel===i?-1:i;render()};
+    const inp=li.querySelector('input');
+    inp.onchange=()=>{const v=Number(inp.value);if(!isFinite(v)||v===0)return render();
+      if(st.type==='move'){st.seconds=Math.max(.1,S.unit==='s'?v:v/speed(st.power));st.seconds=Math.round(st.seconds*10)/10}
+      else st.degrees=Math.max(-360,Math.min(360,Math.round(v)));
+      save();render()};
+    const [up,dn,del]=li.querySelectorAll('.ops button');
+    up.onclick=()=>{if(i>0){[r.steps[i-1],r.steps[i]]=[r.steps[i],r.steps[i-1]];sel=i-1;save();render()}};
+    dn.onclick=()=>{if(i<r.steps.length-1){[r.steps[i+1],r.steps[i]]=[r.steps[i],r.steps[i+1]];sel=i+1;save();render()}};
+    del.onclick=()=>{r.steps.splice(i,1);sel=-1;save();render()};
+    ol.append(li);
+  });
+  $('sum').innerHTML=r?`Total de tramos: <b>${S.unit==='s'?fmt(tSec)+' s':fmt(tM)+' m'}</b>`:'';
+  draw();
+}
+function addStep(st){
+  const r=S.routes[S.active];if(!r)return;
+  if(sel>=0){r.steps.splice(sel+1,0,st);sel++}else r.steps.push(st);
+  save();render();
+}
+document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{
+  const v=Number($('qVal').value)||1,p=Math.min(100,Math.max(10,Number($('qPow').value)||45));
+  const sec=S.unit==='s'?v:v/speed(p);
+  addStep(mv(b.dataset.mv,Math.round(sec*10)/10,p));
+});
+document.querySelectorAll('[data-tn]').forEach(b=>b.onclick=()=>addStep(tn(Number(b.dataset.tn))));
+$('customTurn').onclick=()=>{const v=Number(prompt('Ángulo en grados (+ derecha, − izquierda):','30'));if(v&&isFinite(v))addStep(tn(Math.max(-360,Math.min(360,Math.round(v)))))};
+$('unitBtn').onclick=()=>{S.unit=S.unit==='s'?'m':'s';const q=$('qVal');q.value=S.unit==='m'?fmt(Number(q.value)*speed(Number($('qPow').value)||45)).replace(',','.'):3;save();render()};
+$('themeBtn').onclick=()=>{S.theme=S.theme==='dark'?'light':'dark';save();render()};
+$('ghostBtn').onclick=()=>{S.ghost=!S.ghost;save();render()};
+$('mps').onchange=()=>{const v=Number($('mps').value);if(v>0){S.mps=Math.round(v*100)/100;view=null;save();render()}else render()};
+$('calPow').onchange=()=>{const v=Number($('calPow').value);if(v>=10&&v<=100){S.calPow=Math.round(v);view=null;save()}render()};
+function calcPreview(){const s=Number($('calSec').value),m=Number($('calM').value);
+  $('calRes').innerHTML=s>0&&m>0?`1 s = <b>${fmt2(m/s)} m</b> a ${$('calPow').value||45} %`:'Escribe los segundos y los metros medidos.';
+  $('calApply').disabled=!(s>0&&m>0)}
+$('calSec').oninput=calcPreview;$('calM').oninput=calcPreview;$('calPow').addEventListener('input',calcPreview);
+$('calApply').onclick=()=>{const s=Number($('calSec').value),m=Number($('calM').value),p=Math.min(100,Math.max(10,Number($('calPow').value)||45));
+  if(!(s>0&&m>0))return;S.mps=Math.round(m/s*100)/100;S.calPow=p;view=null;save();render();toast(`Calibrado: 1 s = ${fmt2(S.mps)} m a ${p} %`)};
+$('delRoute').onclick=()=>{const r=S.routes[S.active];if(!r)return;
+  if(!confirm(`¿Borrar la ruta ${r.source} → ${r.target} y sus ${r.steps.length} pasos? No se puede deshacer.`))return;
+  S.routes.splice(S.active,1);S.active=Math.max(0,Math.min(S.active,S.routes.length-1));sel=-1;stopAnim();view=null;save();render();toast('Ruta borrada')};
+
+/* ---------- plano de lugares ---------- */
+function renderPlaces(){
+  const box=$('places');box.innerHTML='';const L=layout();
+  POINTS.forEach(n=>{
+    const P=S.places[n]||{},fixed=P.x!=null,known=!!L.pose[n];
+    const row=document.createElement('div');row.className='pl';
+    const where=fixed?`fijo · ${fmt(Math.abs(P.y))} m ${P.y>=0?'N':'S'}, ${fmt(Math.abs(P.x))} m ${P.x>=0?'E':'O'}`:(known?'automático':'sin ruta aún');
+    const val=n==='BASE'?String(S.startH):(P.h==null?'':String(P.h));
+    row.innerHTML=`<span class="sq${fixed?' fx':''}"></span><span>${n}<small>${where}</small></span>
+      <select aria-label="Rumbo de salida desde ${n}">${n==='BASE'?'':'<option value="">Sale como llegó</option>'}${CARD.map((c,i)=>`<option value="${i*45}">Sale mirando al ${c}</option>`).join('')}</select>
+      <button class="btn" ${fixed?'':'disabled'} title="Volver a ubicación automática">Soltar</button>`;
+    const sl=row.querySelector('select');sl.value=val;
+    sl.onchange=()=>{if(n==='BASE')S.startH=Number(sl.value);else{S.places[n]={...S.places[n],h:sl.value===''?null:Number(sl.value)}}view=null;stopAnim();save();render()};
+    row.querySelector('button').onclick=()=>{if(S.places[n]){S.places[n].x=S.places[n].y=null}view=null;save();render()};
+    box.append(row);
+  });
+}
+function startDrag(ev,name){
+  if(!geo)return;ev.preventDefault();stopAnim();
+  const svg=$('map'),rc=svg.getBoundingClientRect();
+  const move=e=>{
+    const sx=e.clientX-rc.left,sy=e.clientY-rc.top;
+    const dx=view.cx+(sx-geo.W/2)/geo.k,dy=view.cy-(sy-geo.H/2)/geo.k,w=toWorld(dx,dy);
+    S.places[name]={...S.places[name],x:Math.round(w.x*2)/2,y:Math.round(w.y*2)/2}; // ajusta a 0,5 m
+    draw();
+  };
+  const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);drag=null;save();render()};
+  drag=name;addEventListener('pointermove',move);addEventListener('pointerup',up);
+}
+$('freeAll').onclick=()=>{for(const n in S.places){S.places[n].x=S.places[n].y=null}view=null;save();render();toast('Lugares en ubicación automática')};
+$('mapUp').onchange=()=>{S.mapUp=$('mapUp').value;view=null;stopAnim();save();render()};
+for(const k of 'NESO')$('ref'+k).onchange=()=>{S.refs[k]=$('ref'+k).value.trim().slice(0,24);save();render()};
+$('fitBtn').onclick=()=>{view=null;draw()};
+$('addRoute').onclick=()=>{
+  const last=S.routes[S.routes.length-1];
+  S.routes.push({source:last?last.target:'BASE',target:!last||last.target==='BASE'?'USUARIO':'BASE',steps:[]});
+  S.active=S.routes.length-1;sel=-1;save();render();
+};
+$('exportBtn').onclick=async()=>{
+  const r=S.routes[S.active];if(!r)return toast('No hay ruta para copiar');
+  const steps=r.steps.map(st=>st.type==='move'
+    ?{type:'move',seconds:st.seconds,power:st.power,direction:st.direction,holdHeading:st.direction==='F',headingGain:1,headingLimit:12,presentation:{}}
+    :{type:'turn',degrees:st.degrees,power:st.power,turnMode:'angle',seconds90:1,seconds:1,presentation:{}});
+  const txt=JSON.stringify({name:`${r.source} → ${r.target}`,source:r.source,target:r.target,steps},null,2);
+  try{await navigator.clipboard.writeText(txt);toast('Pasos copiados')}catch{console.log(txt);toast('No se pudo copiar; revisa la consola')}
+};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)}
+
+/* ---------- simulación: recorre la ruta activa a 4× ---------- */
+function stopAnim(){if(anim){cancelAnimationFrame(anim.raf);anim=null;$('playBtn').textContent='▶ Simular recorrido'}}
+$('playBtn').onclick=()=>{
+  if(anim){stopAnim();draw();return}
+  const L=layout(),w=L.res[S.active];if(!w||!w.parts.length)return;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dur=p=>(p.kind==='move'?p.st.seconds:Math.abs(p.st.degrees)/90*.8)*1000/4;
+  const total=w.parts.reduce((a,p)=>a+dur(p),0);let t0=null;
+  anim={};$('playBtn').textContent='■ Detener';
+  const tick=ts=>{
+    if(!anim)return;if(t0===null)t0=ts;let t=reduce?total:ts-t0;
+    let acc=0,pose={...w.end},label='Llegó a '+S.routes[S.active].target;
+    for(const p of w.parts){const d=dur(p);
+      if(t<=acc+d){const f=(t-acc)/d;
+        if(p.kind==='move'){pose={x:p.x0+(p.x1-p.x0)*f,y:p.y0+(p.y1-p.y0)*f,h:p.h};label=`Paso ${p.i+1}: ${DIRTXT[p.st.direction]} hacia ${cardinal(p.h+rot()+DIROFF[p.st.direction])} · ${fmt(p.st.seconds*f)} / ${fmt(p.st.seconds)} s`}
+        else{pose={x:p.x0,y:p.y0,h:p.h0+(p.h1-p.h0)*f};label=`Paso ${p.i+1}: giro ${p.st.degrees>0?'derecha':'izquierda'} ${Math.round(Math.abs(p.st.degrees)*f)}°`}
+        sel=p.i;break}
+      acc+=d}
+    anim.pose=pose;anim.label=label;draw();
+    if(t<total)anim.raf=requestAnimationFrame(tick);else{anim.raf=0;setTimeout(()=>{stopAnim();sel=-1;render()},1200)}
+  };
+  anim.raf=requestAnimationFrame(tick);
+};
+addEventListener('resize',()=>draw());
+render();
+</script>
+</body>
+</html>

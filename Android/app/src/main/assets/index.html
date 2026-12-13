@@ -1,0 +1,285 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>ROGY Directo</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="croquis.css"><link rel="stylesheet" href="acerca.css"></head><body>
+<header><div class="brand">ROGY<span>CONSOLA DE GUÍA · 4.9</span></div><div class="header-actions"><button id="trainingModeFloating" class="ghost">◈ Entrenamiento</button><button id="connect" class="connect">▣ Conectar ESP32</button><button id="panic" class="danger">■ PARAR</button></div></header>
+<div class="shell"><nav><button data-tab="routes" class="selected">⌁ Rutas</button><button data-tab="missions">▦ Misiones</button><button data-tab="croquis">◩ Croquis</button><button data-tab="settings">⚙ Ajustes</button><div class="nav-divider"></div><button id="trainingMode" class="mode-active">◈ Entrenamiento</button><button id="independentMode">▣ Independiente</button><div class="nav-bottom">CELULAR ↔ ESP32<br><span>BLUETOOTH / LOCAL</span></div></nav>
+<main><div class="connection-strip"><span id="btLabel">○ ESP32 sin conectar</span><span id="angleLabel">◎ Orientación —</span><span id="localLabel">▯ Datos guardados en el celular</span></div><p id="notice" role="status">Preparando biblioteca…</p><div id="simulation" hidden>SIMULACIÓN ACTIVA · EL ROBOT NO SE MUEVE</div>
+<section class="top-grid"><article class="face-card"><div class="panel-title"><span>ROSTRO / LETRERO</span><span id="talkStatus">EN ESPERA</span></div><div class="face-area" id="faceArea"><svg id="face" viewBox="0 7 400 230" aria-label="Rostro de ROGY"><g class="eyes"><g class="eye left"><circle class="iris" cx="128" cy="102" r="50"/><g class="pupil"><circle cx="123" cy="107" r="31" class="pupil-dot"/><circle cx="141" cy="86" r="10" class="shine"/><circle cx="114" cy="122" r="4.5" class="shine small"/></g></g><g class="eye right"><circle class="iris" cx="272" cy="102" r="50"/><g class="pupil"><circle cx="267" cy="107" r="31" class="pupil-dot"/><circle cx="285" cy="86" r="10" class="shine"/><circle cx="258" cy="122" r="4.5" class="shine small"/></g></g></g><g class="sleep-eyes"><path d="M88 108 Q128 136 168 108 M232 108 Q272 136 312 108"/></g><g class="sparkles"><path d="M48 46 L52 58 L64 62 L52 66 L48 78 L44 66 L32 62 L44 58 Z M350 128 L353 137 L362 140 L353 143 L350 152 L347 143 L338 140 L347 137 Z"/></g><ellipse class="sleep-mouth" cx="200" cy="178" rx="12" ry="8"/><g class="sleep-letters" aria-label="Durmiendo"><text x="236" y="178">z</text><text x="252" y="158">z</text><text x="272" y="134">Z</text></g><path class="smile" d="M176 172 Q200 190 224 172"/><ellipse class="talk-mouth" cx="200" cy="178" rx="20" ry="13"/></svg></div><div class="destination"><span id="signTitle">ROGY</span><strong id="signTarget"></strong></div><p id="subtitle">Listo para configurar</p></article><article class="run-card"><span class="eyebrow">ESTADO DE EJECUCIÓN</span><h2 id="runTitle">Todo empieza con una ruta.</h2><p id="runReason">Configura el recorrido y prueba cada indicación.</p><p id="lastFault" role="status"></p><div class="readouts"><div>ORDEN<b id="motorCommand">S</b></div><div>POTENCIA<b id="motorPower">0%</b></div><div>PASO<b id="currentStep">—</b></div></div><div id="headingPanel" hidden><span class="eyebrow">CORRECCIÓN DE RUMBO / GIROSCOPIO</span><div class="heading-readouts"><span>Referencia<b id="headingTarget">—</b></span><span>Error<b id="headingError">—</b></span><span>Corrección<b id="headingCorrection">—</b></span></div><p id="wheelCommands" class="small"></p></div><div id="independentControls" hidden><label class="check"><input type="checkbox" id="baseConfirmed">ROGY está físicamente en BASE y el recorrido está preparado.</label><button id="arm" class="success wide">Confirmar BASE y habilitar llamadas</button><button id="resetBase" class="ghost wide" hidden>Confirmar BASE y cerrar misión interrumpida</button><div class="two"><button id="qr">▦ Mostrar QR</button><button id="disarm" class="ghost">Desactivar llamadas</button></div><p class="small">Primera solicitud válida confirmada. Las demás se rechazan hasta que ROGY vuelva a BASE, sin crear cola.</p></div></article></section>
+<section id="routesPanel"><div class="section-heading"><div><span class="eyebrow">ENTRENAMIENTO / BIBLIOTECA LOCAL</span><h1>Rutas por instrucciones.</h1><label class="env-pick">Ambiente<select class="envPick" aria-label="Ambiente de las rutas"></select></label></div><button id="newRoute">＋ Nueva ruta</button></div><form id="createRouteForm" class="card create-form" hidden><label>Nombre de la nueva ruta<input id="newRouteName" maxlength="80" placeholder="Base → Usuario"></label><div class="two"><button type="submit" class="success">Crear y guardar ruta</button><button type="button" id="cancelCreateRoute" class="ghost">Cancelar</button></div></form><div class="editor-grid"><aside class="card route-meta"><label>Ruta guardada<select id="routeSelect"></select></label><div id="routeList" class="route-list"></div><div class="route-fold"><p id="routeSummary" class="route-summary"></p><button id="routeEditToggle" type="button" class="ghost wide">✎ Editar ruta</button></div><div id="routeFields"><label>Nombre<input id="routeName" maxlength="80"></label><label>Ambiente<select id="routeEnv"></select></label><div class="two"><label>Origen<select id="routeSourcePick" class="place-pick" aria-label="Origen: punto del croquis"></select><input id="routeSource" maxlength="80" placeholder="Escribe el lugar"></label><label>Destino<select id="routeTargetPick" class="place-pick" aria-label="Destino: punto del croquis"></select><input id="routeTarget" maxlength="80" placeholder="Escribe el lugar"></label></div><details><summary>Aspecto durante esta ruta</summary><div id="routePresentation"></div></details><details><summary>Voz al finalizar la ruta</summary><label>Decir al finalizar la ruta<textarea id="finishSpeech" rows="3" maxlength="500" placeholder="Hola, soy ROGY. ¿Comenzamos el recorrido?"></textarea></label><p class="small">Vacío: termina en silencio. La boca se anima al hablar. {destino} se sustituye por el aula de la misión.</p></details><button id="deleteRoute" class="ghost danger-text wide">Eliminar esta ruta</button></div><button id="saveRoute" class="success wide">▯ Guardar ruta</button><p id="routeFeedback" class="save-feedback" role="status"></p></aside><article class="card step-editor"><div class="panel-title"><span>INDICACIONES ORDENADAS</span><button id="foldSteps" type="button" class="ghost fold-all">▸ Compactar todo</button><b id="dirtyBadge">GUARDADO</b></div><div id="steps"></div><div class="add-row"><select id="addType"><option value="move">Avanzar / desplazar</option><option value="turn">Girar</option><option value="wait">Detenerse / esperar</option><option value="show">Cambiar carita y letrero</option><option value="say">Decir un texto</option><option value="audio">Reproducir audio importado</option><option value="motor">Probar una rueda</option></select><button id="addStep">＋ Agregar indicación</button></div><div class="execution-row"><button id="runRoute" class="amber">▶ Ejecutar ruta completa</button><button id="simulateRoute" class="ghost">▷ Simular ruta sin motores</button></div><p class="small">«Probar» ejecuta solo esa indicación y termina detenida. No necesitas empezar por la primera. Los movimientos por tiempo no equivalen a metros.</p></article></div></section>
+<section id="missionsPanel" hidden><div class="section-heading"><div><span class="eyebrow">INDEPENDIENTE / COMPOSICIÓN DE RUTAS</span><h1>Une tus rutas, paso a paso.</h1><label class="env-pick">Ambiente<select class="envPick" aria-label="Ambiente de las misiones"></select></label></div><button id="newMission">＋ Nueva misión</button></div><form id="createMissionForm" class="card create-form" hidden><label>Nombre de la misión<input id="newMissionName" maxlength="80" placeholder="Guía al aula A601"></label><label>Aula · puedes completarla después<input id="newMissionDestination" maxlength="40" placeholder="A601 o Baño"></label><div class="two"><button type="submit" class="success">Crear y guardar borrador</button><button type="button" id="cancelCreateMission" class="ghost">Cancelar</button></div></form>
+<article class="card trial-panel"><div class="panel-title"><span>LABORATORIO / SOLICITUD DE VISITANTE</span><b id="trialBadge">SIN PRUEBA ACTIVA</b></div><p class="small">Usa la misión elegida abajo. Prueba por partes: primero la llamada, luego la guía y al final la misión completa.</p><fieldset class="trial-scope" id="trialScope"><legend>¿Qué quieres probar?</legend><label class="scope-card"><input type="radio" name="trialScope" value="call"><span><b>1 · Llamada</b><small>BASE → punto de llamada → BASE</small><em id="scopeCall"></em></span></label><label class="scope-card"><input type="radio" name="trialScope" value="guide" checked><span><b>2 · Guía</b><small>BASE → punto de llamada → destino · sin regreso</small><em id="scopeGuide"></em></span></label><label class="scope-card"><input type="radio" name="trialScope" value="full"><span><b>3 · Misión completa</b><small>Ida, guía y regreso a BASE</small><em id="scopeFull"></em></span></label></fieldset><div class="two"><label>Tipo de prueba<select id="trialMode"><option value="simulation">Simular sin motores</option><option value="real">Prueba real con ESP32</option></select></label><label class="check"><input id="trialPause" type="checkbox" checked>Esperar «Siguiente tramo» entre rutas</label></div><label id="trialBaseLabel" class="check" hidden><input id="trialBase" type="checkbox">El carrito está en BASE y preparado para la prueba real.</label><button id="trialStart" class="amber wide">▷ Simular solicitud de ayuda</button><p id="trialStatus" role="status">Selecciona una misión guardada para probarla.</p><div id="trialActions" hidden><div class="two"><button id="trialNext" class="amber">▶ Ejecutar siguiente tramo</button><button id="trialComplete" class="ghost">Dar tramo por terminado · simulación</button></div><div class="two"><button id="trialConfirm" class="success">Confirmar inicio de guía</button><button id="trialCancel" class="ghost">Cancelar solicitud de prueba</button></div><div class="two"><button id="trialFinish" class="success">Confirmar finalización de guía</button><button id="trialExpire" class="ghost">Vencer espera ahora</button></div><button id="trialStop" class="danger wide">■ Terminar prueba y detener motores</button></div><p id="trialFeedback" class="save-feedback" role="status"></p></article>
+<div class="editor-grid"><article class="card"><div class="mission-overview-head"><b>Misiones de este ambiente</b><small>Toca una para verla</small></div><button type="button" id="envVisitors" class="ghost wide env-visitors">👥 Atender visitantes con este ambiente</button><p id="envVisitorsInfo" class="small"></p><div id="missionOverview" class="mission-overview" role="list"></div><label>Misión<select id="missionSelect"></select></label><label>Nombre de la misión<input id="missionName" maxlength="80"></label><label>Aula solicitada<input id="missionDestination" maxlength="40" placeholder="A601 o Baño"></label><label class="check"><input id="missionEnabled" type="checkbox">Habilitada para visitantes</label><p class="small">Primero guarda y prueba tus rutas en Entrenamiento. Aquí solo eliges en qué orden ejecutarlas. Los ejemplos empiezan deshabilitados.</p><button id="saveMission" class="success wide">Guardar misión</button><p id="missionFeedback" class="save-feedback" role="status"></p><button id="deleteMission" class="ghost danger-text wide">Eliminar misión</button></article><article class="card"><div class="panel-title"><span>BLOQUES DE LA MISIÓN</span><button id="foldMission" type="button" class="ghost fold-all">▸ Compactar todo</button><b id="missionBadge">GUARDADO</b></div><div id="missionCases" class="mission-cases"></div><div id="missionPreview"></div><div id="missionFields"></div><button id="saveMissionBottom" class="success wide">Guardar misión</button><p class="small">Agrega rutas, confirmaciones y esperas; usa ↑ / ↓ para ordenar o × para quitar un bloque. Quitar aquí un bloque no elimina la ruta de tu biblioteca. La misión y el regreso alternativo deben terminar en BASE.</p></article></div></section>
+<section id="croquisPanel" hidden data-mode="edit"><div class="section-heading"><div><span class="eyebrow">CROQUIS / MAPA DE RUTAS</span><h1 id="mapaHeading">Así recorre ROGY el piso 6.</h1><p class="small lead">Elige un destino para ver su recorrido desde BASE. Es solo una vista: las rutas del robot se editan abajo, en el editor avanzado.</p></div></div>
+<article class="mapa-card" id="mapaCard"><label class="env-pick mapa-env">Ambiente<select class="envPick" aria-label="Ambiente del mapa"></select></label><div class="mapa-scroll" id="mapaScroll"><svg id="mapaSvg" viewBox="110 160 730 312" role="img" aria-label="Plano del piso 6 con el recorrido de ROGY"></svg></div><div class="mapa-legend" aria-hidden="true"><span class="lg pick">BASE → ascensor</span><span class="lg guide">Guía al destino</span><span class="lg back">Regreso</span><span class="lg cancel">Si no acepta</span></div><div class="mapa-chips" id="mapaChips" aria-label="Destinos"></div><div class="mapa-info"><div class="mapa-title"><div><span class="eyebrow">DESTINO</span><h2 id="mapaName"></h2><p id="mapaMeters" class="mapa-meters"></p></div><button type="button" id="mapaPlay" class="amber">▶ Ver recorrido</button></div><div class="mapa-phases" id="mapaPhases" role="group" aria-label="Qué tramo ver"><button type="button" data-ph="all">Todo</button><button type="button" data-ph="pick">Ida</button><button type="button" data-ph="guide">Guía</button><button type="button" data-ph="back">Regreso</button><button type="button" data-ph="cancel">Si no acepta</button></div><h3 class="mapa-sub" id="mapaSub">Desde el ascensor, ROGY:</h3><ol id="mapaSteps" class="mapa-steps"></ol><p id="mapaApp" class="mapa-app"></p><button type="button" id="mapaLoad" class="success wide" hidden>⤓ Cargar rutas del piso 6 en la app</button></div></article>
+<details class="cq-adv" id="cq_adv"><summary><span class="set-ico">✎</span><span><b>Editor avanzado del croquis</b><small>Ambientes, rutas paso a paso, puntos, calibración y misiones</small></span></summary>
+<div class="cq-wrap">
+<div class="cq-head">
+  <h1>CROQUIS</h1>
+  <select id="cq_envSel" aria-label="Ambiente"></select>
+  <button class="btn" id="cq_envNew">+ Ambiente</button> <button class="btn" id="cq_envPiso6">⤓ Ejemplo piso 6 (plano)</button>
+  <button class="btn" id="cq_envRen">Renombrar</button>
+  <button class="btn danger" id="cq_envDel">Borrar ambiente</button>
+  <div class="sp"></div>
+  <div class="tabs" role="tablist">
+    <button id="cq_tabEdit" role="tab">Editar rutas</button>
+    <button id="cq_tabMap" role="tab">Mapa y misiones</button>
+  </div>
+  <button class="btn" id="cq_unitBtn">Unidad: segundos</button>
+  <span id="cq_sync" class="cq-sync" role="status"></span>
+</div>
+<div class="cq-side">
+  <!-- ================= EDITAR ================= -->
+  <section class="m-edit">
+    <h2>Puntos del ambiente</h2>
+    <div class="list" id="cq_points"></div>
+    <div class="row" style="margin-top:8px">
+      <label>Nuevo punto<input type="text" id="cq_newPt" maxlength="20" placeholder="p. ej. AULA 3, Cocina"></label>
+      <button class="btn" id="cq_addPt">+ Agregar punto</button>
+    </div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="cq_addPiso6">＋ Puntos del piso 6 (Cafetería, A601–A603, M601–M602)</button></div>
+    <p class="sum">BASE es fija. Cada punto queda donde termina la ruta que llega a él.</p>
+  </section>
+  <section class="m-edit">
+    <h2>Rutas</h2>
+    <div class="list" id="cq_routes"></div>
+    <div class="row" style="margin-top:8px">
+      <label>Desde<select id="cq_srcSel"></select></label>
+      <label>Hasta<select id="cq_dstSel"></select></label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="cq_addRoute">+ Crear ruta</button>
+      <button class="btn danger" id="cq_delRoute">Borrar ruta</button>
+    </div>
+    <p class="sum">«Punto nuevo»: graba los pasos y marca el punto al llegar.</p>
+    <div class="row" style="margin-top:8px"><button class="btn" id="cq_copyRoute">⧉ Copiar ruta para editarla</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="cq_ghostBtn">Ver otras rutas: sí</button></div>
+  </section>
+  <section class="m-edit" id="cq_arrSec">
+    <h2>Marcar llegada</h2>
+    <div class="box">
+      <p class="sum" style="margin:0 0 8px">¿Ya llegó? Ponle nombre al lugar.</p>
+      <div class="row">
+        <label>Nombre del punto<input type="text" id="cq_arrName" maxlength="20" placeholder="p. ej. B, AULA 3, Cocina"></label>
+        <button class="btn pri" id="cq_arrNew">Marcar aquí</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label>O llega a un punto que ya existe<select id="cq_arrOld"></select></label>
+        <button class="btn" id="cq_arrJoin">Unir</button>
+      </div>
+    </div>
+  </section>
+  <section class="m-edit">
+    <h2>Agregar paso a <span id="cq_rtName2"></span></h2>
+    <div class="row" style="margin-bottom:8px">
+      <label><span>Tramo (<span id="cq_unitLbl">s</span>)</span><input type="number" id="cq_qVal" value="1" min="0.1" step="0.1" inputmode="decimal"></label>
+    </div>
+    <div style="margin-bottom:8px"><span class="sum" style="display:block;margin:0 0 4px">Potencia</span><div id="cq_qVol"></div></div>
+    <div class="quick">
+      <button class="btn" data-mv="F"><b>↑</b>Avanzar</button>
+      <button class="btn" data-mv="B"><b>↓</b>Retroceder</button>
+      <button class="btn" data-mv="L"><b>←</b>Lateral izq.</button>
+      <button class="btn" data-mv="R"><b>→</b>Lateral der.</button>
+      <button class="btn t90" data-tn="-90"><b>↰</b>90° izq.</button>
+      <button class="btn t90" data-tn="90"><b>↱</b>90° der.</button>
+      <button class="btn t180" data-tn="180"><b>↻</b>180°</button>
+      <button class="btn t45" data-tn="45"><b>↗</b>45° der.</button>
+      <button class="btn t45" data-tn="-45"><b>↖</b>45° izq.</button>
+      <button class="btn t135" data-tn="135"><b>↘</b>135° der.</button>
+      <button class="btn t135" data-tn="-135"><b>↙</b>135° izq.</button>
+      <button class="btn" id="cq_customTurn"><b>∠</b>Otro giro</button>
+    </div>
+    <p class="sum" id="cq_insHint"></p>
+  </section>
+  <section class="m-edit">
+    <h2>Pasos de <span id="cq_rtName"></span></h2>
+    <ol class="steps" id="cq_steps"></ol>
+    <p class="sum" id="cq_sum"></p>
+    <button class="btn" id="cq_exportBtn" style="width:100%;margin-top:8px">Copiar pasos de esta ruta (JSON de la app)</button>
+    <button class="btn pri" id="cq_toApp" style="width:100%;margin-top:8px">✎ Abrir en Rutas (voz, letrero, audio)</button>
+    <p class="sum">Es la misma ruta de la pestaña Rutas: lo que cambias aquí se ve allá y al revés.</p>
+  </section>
+  <!-- ================= MAPA Y MISIONES ================= -->
+  <section class="m-map">
+    <h2>Dónde está ROGY ahora</h2>
+    <div class="row">
+      <label>En el punto<select id="cq_curPt"></select></label>
+      <label>Mirando al<select id="cq_curH"></select></label>
+    </div>
+    <p class="sum">Corrígelo si moviste a ROGY a mano.</p>
+  </section>
+  <section class="m-map">
+    <h2>Ir a un punto</h2>
+    <div class="row">
+      <label>Destino<select id="cq_goTo"></select></label>
+      <button class="btn pri" id="cq_goBtn">Calcular trayecto</button>
+    </div>
+    <label class="sum" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="cq_useRev"> Usar rutas de vuelta generadas (la ruta registrada, al revés)</label>
+  </section>
+  <section class="m-map">
+    <h2>Misiones guardadas</h2>
+    <div class="list" id="cq_missions"></div>
+    <div class="box" style="margin-top:8px">
+      <div class="row"><label>Nueva misión<input type="text" id="cq_misName" maxlength="30" placeholder="p. ej. Guiar a AULA 2"></label></div>
+      <div class="chips" id="cq_misStops"></div>
+      <div class="row">
+        <label>Agregar parada<select id="cq_misAdd"></select></label>
+        <button class="btn" id="cq_misAddBtn">+ Parada</button>
+      </div>
+      <button class="btn pri" id="cq_misSave" style="width:100%;margin-top:8px">Guardar misión</button>
+      <p class="sum">Sale desde donde esté ROGY.</p>
+    </div>
+  </section>
+  <section class="m-map box app-box">
+    <h2>Misión de la app</h2>
+    <p class="sum" style="margin:0 0 8px">BASE → llamada → aula → BASE, con la vuelta si cancela.</p>
+    <div class="row">
+      <label>Punto de llamada (USUARIO)<select id="cq_amUser"></select></label>
+      <label>Aula<select id="cq_amDest"></select></label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label>Nombre del destino (lo ve el visitante)<input type="text" id="cq_amCode" maxlength="40" placeholder="p. ej. A601 o Baño"></label>
+    </div>
+    <label class="sum" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="cq_amEnable" checked> Habilitar llamadas a este destino (deshabilita otra misión al mismo destino)</label>
+    <button class="btn pri" id="cq_amCreate" style="width:100%;margin-top:8px">⇪ Crear misión de la app</button>
+    <p class="sum" id="cq_amInfo"></p>
+  </section>
+  <section class="m-map">
+    <h2>Trayecto</h2>
+    <div id="cq_planBox"><p class="sum">Elige un destino o planea una misión.</p></div>
+  </section>
+  <!-- ================= COMUNES ================= -->
+  <section>
+    <h2>Orientación</h2>
+    <div class="row">
+      <label>Arriba del croquis<select id="cq_mapUp"><option value="N">Norte</option><option value="front">Frente de ROGY en BASE</option></select></label>
+    </div>
+    <p class="sum" style="margin:8px 0 6px">Qué hay hacia cada lado (opcional).</p>
+    <div class="row">
+      <label>Norte<input type="text" id="cq_refN" maxlength="24" placeholder="p. ej. puerta principal"></label>
+      <label>Este<input type="text" id="cq_refE" maxlength="24" placeholder="p. ej. ventanas"></label>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <label>Sur<input type="text" id="cq_refS" maxlength="24" placeholder="p. ej. escaleras"></label>
+      <label>Oeste<input type="text" id="cq_refO" maxlength="24" placeholder="p. ej. ascensor"></label>
+    </div>
+  </section>
+  <section class="m-edit">
+    <h2>Calibración</h2>
+    <div class="box" style="margin-bottom:10px">
+      <div class="row">
+        <label>Este ambiente usa<select id="cq_calSel"></select></label>
+      </div>
+      <p class="sum" id="cq_calInfo" style="margin:6px 0 0"></p>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="cq_calOwn">Calibrar solo este ambiente</button>
+        <button class="btn" id="cq_calDef">★ Hacer predeterminada</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn" id="cq_calRen">Renombrar</button>
+        <button class="btn danger" id="cq_calDel">Borrar calibración</button>
+      </div>
+    </div>
+    <p class="sum" style="margin:0 0 8px">Avanza en línea recta, mide con wincha y anota los metros.</p>
+    <div class="list" id="cq_calList"></div>
+    <div class="box" style="margin-top:8px">
+      <p class="sum" style="margin:0 0 6px">Agregar otra potencia</p>
+      <div id="cq_calNewVol"></div>
+      <button class="btn" id="cq_calAddPow" style="width:100%;margin-top:8px">+ Agregar potencia</button>
+    </div>
+    <div id="cq_calTable" style="margin-top:10px"></div>
+    <div class="box" style="margin-top:10px">
+      <p class="sum" style="margin:0 0 6px">Calculadora: ¿cuánto avanza?</p>
+      <div class="row">
+        <label>Tiempo (s)<input type="number" id="cq_ccS" value="1.5" min="0.1" step="0.1" inputmode="decimal"></label>
+        <label>Potencia %<input type="number" id="cq_ccP" value="45" min="10" max="100" step="5" inputmode="numeric"></label>
+      </div>
+      <p class="sum" id="cq_ccOut" style="margin:6px 0 0"></p>
+    </div>
+    <p class="sum">Recalibra si cambian la batería o el piso.</p>
+  </section>
+  <section>
+    <h2>Colores</h2>
+    <div class="legend">
+      <span><i style="background:var(--a45)"></i>Giro 45°</span>
+      <span><i style="background:var(--a90)"></i>Giro 90°</span>
+      <span><i style="background:var(--a135)"></i>Giro 135°</span>
+      <span><i style="background:var(--a180)"></i>Giro 180°</span>
+      <span><i style="background:var(--aot)"></i>Otro ángulo / alineación</span>
+      <span><i style="background:var(--point);border-radius:2px"></i>Punto</span>
+      <span class="m-edit"><i style="background:var(--route)"></i>Ruta que editas</span>
+      <span class="m-map"><i style="background:var(--plan)"></i>Trayecto calculado</span>
+    </div>
+  </section>
+</div>
+<div class="cq-map">
+  <svg id="cq_map" aria-label="Croquis del ambiente"></svg>
+  <div class="status" id="cq_status"></div>
+  <div class="hud">
+    <button class="btn" id="cq_playBtn">▶ Simular</button>
+    <button class="btn" id="cq_fitBtn">Encuadrar</button><button class="btn" id="cq_fullBtn">⛶ Ampliar</button>
+    <button class="btn" id="cq_cartBtn" title="Plano cartesiano">Ejes: sí</button>
+  </div>
+  <div class="zoombox"><button class="btn" id="cq_zoomIn" aria-label="Acercar">＋</button><button class="btn" id="cq_zoomOut" aria-label="Alejar">－</button></div>
+</div>
+</div>
+</details>
+<dialog id="cq_envDlg">
+  <form method="dialog" id="cq_envForm">
+    <h3>Nuevo ambiente</h3>
+    <p class="sum" style="margin:0">Empieza como un croquis: BASE (donde se guarda ROGY) y un primer punto.</p>
+    <div class="row"><label>Nombre del ambiente<input type="text" id="cq_dName" maxlength="30" required placeholder="p. ej. Casa (pruebas)"></label></div>
+    <div class="row">
+      <label>En BASE, ROGY mira al<select id="cq_dHead"></select></label>
+      <label>Primer punto<input type="text" id="cq_dFirst" maxlength="20" value="B" required></label>
+    </div>
+    <div class="row"><label>Para llegar al primer punto, ROGY avanza (s)<input type="number" id="cq_dSecs" value="1" min="0.1" step="0.1" inputmode="decimal"></label></div>
+    <div class="row" style="justify-content:flex-end;margin-top:16px">
+      <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+      <button class="btn pri" value="ok">Crear ambiente</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="cq_cpDlg">
+  <form method="dialog">
+    <h3>Copiar ruta</h3>
+    <p class="sum" id="cq_cpSrc" style="margin:0"></p>
+    <div class="row"><label>Tipo de copia<select id="cq_cpType">
+      <option value="dir">Directa: los mismos pasos</option>
+      <option value="inv">Inversa: giro de 180° y los pasos al revés</option></select></label></div>
+    <div class="row">
+      <label>Desde<select id="cq_cpFrom"></select></label>
+      <label>Hasta<select id="cq_cpTo"></select></label>
+    </div>
+    <p class="sum" id="cq_cpPrev" style="margin:10px 0 0;line-height:1.7"></p>
+    <p class="sum" style="margin:6px 0 0">Después corrige los tramos y giros que cambien: el croquis te muestra dónde termina.</p>
+    <div class="row" style="justify-content:flex-end;margin-top:16px">
+      <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+      <button class="btn pri" value="ok">Copiar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="cq_askDlg">
+  <form method="dialog">
+    <p id="cq_askMsg" style="margin:0 0 4px;white-space:pre-line"></p>
+    <div class="row" id="cq_askInRow"><label id="cq_askLbl"><span></span><input type="text" id="cq_askIn" maxlength="30"></label></div>
+    <div class="row" style="justify-content:flex-end;margin-top:16px">
+      <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+      <button class="btn" id="cq_askOk" value="ok">Aceptar</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="cq_toast" role="status"></div>
+
+</section>
+<section id="settingsPanel" hidden><div class="section-heading"><div><span class="eyebrow">AJUSTES DEL CELULAR</span><h1>Ajustes</h1><p class="small lead">Toca un apartado para abrirlo. Los cambios de voz, giro y parada se aplican con «Guardar ajustes».</p></div></div>
+<div class="settings-stack">
+<details class="set-group" open><summary><span class="set-ico">◐</span><span><b>Pantalla</b><small>Colores de este celular</small></span></summary><label>Tema de la pantalla<select id="appTheme"><option value="cream">Crema · celeste y marfil (recomendado)</option><option value="neon">Neón · fondo negro</option><option value="neon-light">Neón · fondo blanco</option><option value="industrial">Industrial (4.5)</option></select></label><p class="small">Solo cambia los colores de este celular. PARAR siempre es la seta roja. Las rutas no cambian.</p></details>
+<details class="set-group"><summary><span class="set-ico">⟲</span><span><b>Conexión y giro</b><small>ESP32 y sentido del giroscopio</small></span></summary><button id="disconnect" class="ghost wide">Desconectar ESP32</button><p class="small">Vincula ROGY_DIRECTO_BT en los ajustes Bluetooth de Android. Usa el firmware 4.5.1 incluido (protocolo ROGY42, con freno corto y arranque suave). La app también funciona con el firmware 4.2, sin freno.</p><label>Sentido del ángulo del celular<select id="yawSign"><option value="1">Normal</option><option value="-1">Invertido</option></select></label><p class="small">Fija el celular al chasis, entre 90° y 120°. Si el giro medido avanza al revés, cambia este ajuste y revisa las ruedas. Un giro por tiempo es una estimación que debes calibrar.</p></details>
+<details class="set-group"><summary><span class="set-ico">♪</span><span><b>Voz</b><small>Motor, voz, ritmo y tono</small></span></summary><label class="check"><input id="voice" type="checkbox">Activar voz de Android</label><label>Motor de voz<select id="ttsEngine"></select></label><label>Voz en español<select id="ttsVoice"></select></label><p id="voiceStatus" class="small"></p><div class="two"><label>Ritmo · 0.5–1.5<input id="ttsRate" type="number" min="0.5" max="1.5" step="0.05" value="0.95"></label><label>Tono · 0.5–1.5<input id="ttsPitch" type="number" min="0.5" max="1.5" step="0.05" value="1.05"></label></div><label>Cómo pronunciar ROGY<input id="rogyPronunciation" maxlength="40" value="Rogui"></label><div class="two"><button id="voicePreview" class="ghost">Escuchar voz</button><button id="speechSettings" class="ghost">Voces de Android</button></div><label class="check"><input id="connectionSound" type="checkbox" checked>Sonido corto al conectar el ESP32</label></details>
+<details class="set-group"><summary><span class="set-ico">◼</span><span><b>Parada rápida</b><small>Contramarcha breve al terminar un tramo</small></span></summary><div class="quick-stop"><label class="check"><input id="quickStop" type="checkbox">Activar contramarcha al terminar cada tramo</label><div id="quickStopFields" class="two" hidden><label>Tiempo · 100–600 ms<input id="quickStopMs" type="number" min="100" max="600" step="10" value="200" inputmode="numeric"></label><label>Potencia · 10–60 %<input id="quickStopPower" type="number" min="10" max="60" step="5" value="30" inputmode="numeric"></label></div><p id="quickStopInfo" class="small" role="status"></p><p class="small">Solo en avances, desplazamientos, giros por tiempo y prueba de rueda. PARAR, los fallos y la pérdida de Bluetooth usan solo el freno corto. Prueba primero con el robot levantado.</p></div></details>
+<button id="saveSettings" class="success wide">Guardar ajustes</button>
+<details class="set-group"><summary><span class="set-ico">▦</span><span><b>QR del visitante</b><small>Red local y enlace</small></span></summary><label>Dirección local para el QR<select id="visitorIp"></select></label><button id="settingsQr" class="ghost wide">Mostrar QR del visitante</button><p id="qrAddress" class="small"></p><p class="small">Ambos celulares deben estar en la misma red local propia o hotspot. No requiere Internet. La Wi-Fi universitaria podría bloquear la comunicación.</p></details>
+<details class="set-group"><summary><span class="set-ico">⇪</span><span><b>Respaldo</b><small>Guardar o pasar rutas a otro celular</small></span></summary><button id="shareBackup" class="success wide">Enviar respaldo a otro celular</button><button id="backupBook" class="ghost wide">Guardar respaldo con audios · ZIP</button><div class="two"><button id="exportBook">Exportar rutas JSON</button><button id="importBook" class="ghost">Importar JSON o respaldo ZIP</button></div><p class="small">El JSON incluye rutas, instrucciones, gestos y ajustes. El ZIP añade los audios. En el otro celular instala ROGY y usa Importar. Comprueba el montaje y la batería al cambiar de equipo.</p></details>
+<details class="set-group diag-card"><summary><span class="set-ico">✚</span><span><b>Diagnóstico</b><small>Sensor e historial de paradas · <b id="faultCount">0</b></small></span></summary><div class="sensor-line"><div>Sensor<b id="diagSensor">—</b></div><div>Última lectura<b id="diagAge">—</b></div><div>Rumbo<b id="diagYaw">—</b></div></div><ul id="faultList" class="fault-list"><li class="empty">Sin paradas registradas. Cada ruta que se detenga por un fallo, por PARAR o por perder Bluetooth aparecerá aquí con su hora, paso y motivo.</li></ul><button id="clearFaults" class="ghost wide">Borrar historial</button></details>
+<details class="set-group acerca-group"><summary><span class="set-ico">★</span><span><b>Acerca de ROGY</b><small>Quién lo hizo, contacto y código</small></span></summary><section id="acerca"></section></details>
+<details class="set-group limits"><summary><span class="set-ico">ⓘ</span><span><b>Acerca de esta versión</b><small>Qué hace y qué no hace ROGY</small></span></summary><p>Ejecuta órdenes por Bluetooth, muestra el rostro y habla. Con el firmware 4.5.1, cada parada usa freno corto (200 ms) y cada arranque sube la potencia en 300 ms, con tope de 85 %. No usa cámara, servos, ultrasónicos ni detección de obstáculos. La corrección opcional de rumbo regula la potencia por rueda al avanzar; no mide posición ni distancia. El celular se usa en vertical. Cambiar de app o perder Bluetooth detiene el movimiento.</p></details>
+</div></section>
+<footer>ROGY Directo 4.9. El celular guarda y ejecuta las rutas; el ESP32 controla las ruedas.</footer></main></div><script src="app.js"></script><script src="croquis-core.js"></script><script src="croquis.js"></script><script src="mapa.js"></script><script src="acerca.js"></script></body></html>

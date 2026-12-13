@@ -1,0 +1,531 @@
+{
+ "schema": 5,
+ "yawSign": 1,
+ "voice": true,
+ "routes": [
+  {
+   "id": "c_jqj60ju_oaljwf3",
+   "name": "BASE → Usuario casa",
+   "source": "BASE",
+   "target": "Usuario casa",
+   "env": "jqj60ju",
+   "presentation": {
+    "mood": "happy",
+    "color": "#25dce6",
+    "title": "Dirigiéndose a",
+    "target": "Usuario casa",
+    "subtitle": ""
+   },
+   "finishSpeech": "",
+   "steps": [
+    {
+     "type": "move",
+     "holdHeading": true,
+     "headingGain": 1,
+     "headingLimit": 12,
+     "presentation": {},
+     "direction": "F",
+     "seconds": 2,
+     "power": 70
+    },
+    {
+     "type": "turn",
+     "turnMode": "angle",
+     "seconds90": 1,
+     "seconds": 1,
+     "presentation": {},
+     "degrees": 90,
+     "power": 100
+    },
+    {
+     "type": "move",
+     "holdHeading": true,
+     "headingGain": 1,
+     "headingLimit": 12,
+     "presentation": {},
+     "direction": "F",
+     "seconds": 2,
+     "power": 70
+    },
+    {
+     "type": "turn",
+     "turnMode": "angle",
+     "seconds90": 1,
+     "seconds": 1,
+     "presentation": {},
+     "degrees": 180,
+     "power": 100
+    }
+   ]
+  },
+  {
+   "id": "c_jqj60ju_oaldma1",
+   "name": "Usuario casa → Baño",
+   "source": "Usuario casa",
+   "target": "Baño",
+   "env": "jqj60ju",
+   "presentation": {
+    "mood": "happy",
+    "color": "#25dce6",
+    "title": "Dirigiéndose a",
+    "target": "Baño",
+    "subtitle": ""
+   },
+   "finishSpeech": "",
+   "steps": [
+    {
+     "type": "move",
+     "holdHeading": true,
+     "headingGain": 1,
+     "headingLimit": 12,
+     "presentation": {},
+     "direction": "F",
+     "seconds": 1.45,
+     "power": 70
+    },
+    {
+     "type": "turn",
+     "turnMode": "angle",
+     "seconds90": 1,
+     "seconds": 1,
+     "presentation": {},
+     "degrees": 90,
+     "power": 100
+    },
+    {
+     "type": "move",
+     "holdHeading": true,
+     "headingGain": 1,
+     "headingLimit": 12,
+     "presentation": {},
+     "direction": "F",
+     "seconds": 4,
+     "power": 70
+    },
+    {
+     "type": "turn",
+     "turnMode": "angle",
+     "seconds90": 1,
+     "seconds": 1,
+     "presentation": {},
+     "degrees": 180,
+     "power": 100
+    }
+   ]
+  },
+  {
+   "id": "c_jqj60ju_34vuoux",
+   "name": "Baño → BASE",
+   "source": "Baño",
+   "target": "BASE",
+   "env": "jqj60ju",
+   "presentation": {
+    "mood": "happy",
+    "color": "#25dce6",
+    "title": "Regresando a",
+    "target": "BASE",
+    "subtitle": ""
+   },
+   "finishSpeech": "",
+   "steps": [
+    {
+     "type": "move",
+     "holdHeading": true,
+     "headingGain": 1,
+     "headingLimit": 12,
+     "presentation": {},
+     "direction": "F",
+     "seconds": 4,
+     "power": 70
+    },
+    {
+     "type": "turn",
+     "turnMode": "angle",
+     "seconds90": 1,
+     "seconds": 1,
+     "presentation": {},
+     "degrees": 90,
+     "power": 100
+    },
+    {
+     "type": "move",
+     "holdHeading": true,
+     "headingGain": 1,
+     "headingLimit": 12,
+     "presentation": {},
+     "direction": "F",
+     "seconds": 0.7,
+     "power": 70
+    },
+    {
+     "type": "turn",
+     "turnMode": "angle",
+     "seconds90": 1,
+     "seconds": 1,
+     "presentation": {},
+     "degrees": -90,
+     "power": 100
+    },
+    {
+     "type": "move",
+     "holdHeading": true,
+     "headingGain": 1,
+     "headingLimit": 12,
+     "presentation": {},
+     "direction": "F",
+     "seconds": 2,
+     "power": 70
+    },
+    {
+     "type": "turn",
+     "turnMode": "angle",
+     "seconds90": 1,
+     "seconds": 1,
+     "presentation": {},
+     "degrees": 180,
+     "power": 100
+    }
+   ]
+  },
+  {
+   "id": "r_nzxbmya",
+   "name": "Usuario casa → BASE",
+   "source": "Usuario casa",
+   "target": "BASE",
+   "env": "jqj60ju",
+   "presentation": {
+    "mood": "happy",
+    "color": "#25dce6",
+    "title": "Regresando a",
+    "target": "BASE",
+    "subtitle": ""
+   },
+   "finishSpeech": "",
+   "steps": [
+    {
+     "type": "move",
+     "holdHeading": true,
+     "headingGain": 1,
+     "headingLimit": 12,
+     "presentation": {},
+     "direction": "F",
+     "seconds": 0.5,
+     "power": 70
+    },
+    {
+     "type": "turn",
+     "turnMode": "angle",
+     "seconds90": 1,
+     "seconds": 1,
+     "presentation": {},
+     "degrees": -90,
+     "power": 100
+    },
+    {
+     "type": "move",
+     "holdHeading": true,
+     "headingGain": 1,
+     "headingLimit": 12,
+     "presentation": {},
+     "direction": "F",
+     "seconds": 1,
+     "power": 70
+    },
+    {
+     "type": "turn",
+     "turnMode": "angle",
+     "seconds90": 1,
+     "seconds": 1,
+     "presentation": {},
+     "degrees": 180,
+     "power": 100
+    }
+   ]
+  }
+ ],
+ "missions": [
+  {
+   "id": "m_9d49dfe5e5a144158bfec9a891743a80",
+   "env": "jqj60ju",
+   "name": "Guiar a Baño",
+   "destination": "Baño",
+   "enabled": false,
+   "sequence": [
+    {
+     "type": "route",
+     "route": "c_jqj60ju_oaljwf3"
+    },
+    {
+     "type": "confirm_start",
+     "timeout": 30,
+     "prompt": "Hola, soy ROGY. ¿Comenzamos el recorrido?"
+    },
+    {
+     "type": "route",
+     "route": "c_jqj60ju_oaldma1"
+    },
+    {
+     "type": "confirm_finish",
+     "timeout": 30,
+     "prompt": "Ya llegamos. Confirma cuando finalice la guía."
+    },
+    {
+     "type": "route",
+     "route": "c_jqj60ju_34vuoux"
+    }
+   ],
+   "cancelSequence": [
+    {
+     "type": "route",
+     "route": "r_nzxbmya"
+    }
+   ]
+  }
+ ],
+ "croquis": {
+  "version": 2,
+  "updatedAt": 1797042035211,
+  "data": {
+   "unit": "s",
+   "mps": 0.27,
+   "calPow": 45,
+   "cals": [
+    {
+     "id": "calg",
+     "name": "General",
+     "groups": [
+      {
+       "p": 30,
+       "open": false,
+       "rows": [
+        {
+         "s": 1,
+         "m": null
+        },
+        {
+         "s": 2,
+         "m": null
+        },
+        {
+         "s": 3,
+         "m": null
+        },
+        {
+         "s": 5,
+         "m": null
+        }
+       ]
+      },
+      {
+       "p": 45,
+       "open": false,
+       "rows": [
+        {
+         "s": 1,
+         "m": null
+        },
+        {
+         "s": 2,
+         "m": null
+        },
+        {
+         "s": 3,
+         "m": null
+        },
+        {
+         "s": 5,
+         "m": null
+        }
+       ]
+      },
+      {
+       "p": 60,
+       "open": false,
+       "rows": [
+        {
+         "s": 1,
+         "m": null
+        },
+        {
+         "s": 2,
+         "m": null
+        },
+        {
+         "s": 3,
+         "m": null
+        },
+        {
+         "s": 5,
+         "m": null
+        }
+       ]
+      },
+      {
+       "p": 75,
+       "open": false,
+       "rows": [
+        {
+         "s": 1,
+         "m": null
+        },
+        {
+         "s": 2,
+         "m": null
+        },
+        {
+         "s": 3,
+         "m": null
+        },
+        {
+         "s": 5,
+         "m": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cal_p6",
+     "name": "Piso 6 · 7 m en 11 s al 75 %",
+     "groups": [
+      {
+       "p": 30,
+       "open": false,
+       "rows": [
+        {
+         "s": 1,
+         "m": null
+        },
+        {
+         "s": 2,
+         "m": null
+        },
+        {
+         "s": 3,
+         "m": null
+        },
+        {
+         "s": 5,
+         "m": null
+        }
+       ]
+      },
+      {
+       "p": 45,
+       "open": false,
+       "rows": [
+        {
+         "s": 1,
+         "m": null
+        },
+        {
+         "s": 2,
+         "m": null
+        },
+        {
+         "s": 3,
+         "m": null
+        },
+        {
+         "s": 5,
+         "m": null
+        }
+       ]
+      },
+      {
+       "p": 60,
+       "open": false,
+       "rows": [
+        {
+         "s": 1,
+         "m": null
+        },
+        {
+         "s": 2,
+         "m": null
+        },
+        {
+         "s": 3,
+         "m": null
+        },
+        {
+         "s": 5,
+         "m": null
+        }
+       ]
+      },
+      {
+       "p": 75,
+       "open": true,
+       "rows": [
+        {
+         "s": 11,
+         "m": 7
+        },
+        {
+         "s": null,
+         "m": null
+        },
+        {
+         "s": null,
+         "m": null
+        },
+        {
+         "s": null,
+         "m": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "defaultCal": "calg",
+   "qPow": 75,
+   "mode": "edit",
+   "ghost": true,
+   "envId": "jqj60ju",
+   "envs": [
+    {
+     "id": "jqj60ju",
+     "name": "Casa (Pruebas)",
+     "mapUp": "N",
+     "refs": {
+      "N": "",
+      "E": "",
+      "S": "",
+      "O": ""
+     },
+     "useRev": true,
+     "points": [
+      {
+       "id": "base",
+       "name": "BASE",
+       "fixed": true,
+       "x": 0,
+       "y": 0,
+       "h": 0
+      },
+      {
+       "id": "fo0tczf",
+       "name": "Usuario casa",
+       "fixed": false,
+       "h": 270
+      },
+      {
+       "id": "6fnith8",
+       "name": "Baño",
+       "fixed": false,
+       "h": 180
+      }
+     ],
+     "current": "base",
+     "currentH": null,
+     "missions": [],
+     "activeRoute": "r_nzxbmya"
+    }
+   ],
+   "cart": true,
+   "v": 2
+  }
+ }
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por icono_rogy/generar_icono.py: edita ese archivo, no este. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+<path android:pathData="M0,0H108Q108,0 108,0V108Q108,108 108,108H0Q0,108 0,108V0Q0,0 0,0Z" android:fillColor="#F4EEE2"/>
+<path android:pathData="M18,52a36,36 0 1,0 72,0a36,36 0 1,0 -72,0Z" android:fillColor="#FFFDF8"/>
+<path android:pathData="M22,90Q54,96 86,90" android:strokeColor="#E6DCCB" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</vector>

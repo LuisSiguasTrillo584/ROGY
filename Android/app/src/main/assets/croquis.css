@@ -1,0 +1,260 @@
+/* ROGY 4.7 · Pantalla «Croquis» (estilos traídos de Demo_Croquis, todos dentro de #croquisPanel).
+   Colores neón propios; con el tema claro de la app (body.theme-light) usa fondo blanco.
+   El bloque «reinicio» anula los estilos generales de botones y campos de la app dentro del croquis. */
+#croquisPanel{
+  --bg:#07080b;--panel:#0e1015;--line:#1f232d;--ink:#e9edf4;--mute:#8a92a5;--ghost:#3b404b;--grid:#12151c;--grid2:#1a1e27;
+  --route:#39ff14;--plan:#00e5ff;--point:#2f6bff;--sel:#ffffff;--warn:#ff8a00;--bad:#ff4d5e;
+  --a45:#ffe600;--a90:#00e5ff;--a135:#ff8a00;--a180:#ff2bd6;--aot:#a259ff;
+  --r:10px;color-scheme:dark;
+}
+body.theme-light #croquisPanel{
+  --bg:#f6f7f9;--panel:#ffffff;--line:#e2e5eb;--ink:#121418;--mute:#5d6577;--ghost:#cdd1d8;--grid:#eceef2;--grid2:#dfe2e8;
+  --route:#12b300;--plan:#008fb3;--point:#2257e6;--sel:#000000;--warn:#d86a00;--bad:#d92638;
+  --a45:#c9a800;--a90:#00a8c8;--a135:#e06f00;--a180:#d1009f;--aot:#7d3cff;color-scheme:light;
+}
+#croquisPanel *{box-sizing:border-box}
+#croquisPanel .cq-wrap{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;grid-template-columns:390px 1fr;grid-template-rows:auto 1fr;height:min(860px,calc(100dvh - 150px));min-height:520px;border:1px solid var(--line);border-radius:12px;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#croquisPanel .cq-head{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+#croquisPanel .cq-head h1{font-size:15px;margin:0 8px 0 0;letter-spacing:.02em;white-space:nowrap}
+#croquisPanel .cq-head .sp{flex:1}
+#croquisPanel .cq-head select{width:auto;min-width:170px}
+#croquisPanel button,#croquisPanel select,#croquisPanel input{font:inherit;color:inherit}
+#croquisPanel .btn{background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;min-height:36px;transition:border-color .15s,background .15s,transform .1s}
+#croquisPanel .btn:hover{border-color:var(--mute)}
+#croquisPanel .btn:active{transform:scale(.97)}
+#croquisPanel .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+#croquisPanel .btn.pri{border-color:var(--route);color:var(--route)}
+#croquisPanel .btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+#croquisPanel .btn.danger:hover{border-color:var(--bad)}
+#croquisPanel .tabs{display:flex;border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px}
+#croquisPanel .tabs button{border:0;background:none;padding:6px 12px;border-radius:7px;cursor:pointer;color:var(--mute);min-height:32px}
+#croquisPanel .tabs button.on{background:var(--line);color:var(--ink)}
+#croquisPanel .cq-side{border-right:1px solid var(--line);background:var(--panel);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:16px}
+#croquisPanel[data-mode=edit] .m-map,#croquisPanel[data-mode=map] .m-edit{display:none!important}
+#croquisPanel h2{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:0 0 8px;font-weight:600}
+#croquisPanel .list{display:flex;flex-direction:column;gap:6px}
+#croquisPanel .rt{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);cursor:pointer;text-align:left;background:transparent;width:100%}
+#croquisPanel .rt .dot{width:10px;height:10px;border-radius:50%;background:var(--ghost);flex:none}
+#croquisPanel .rt.on{border-color:var(--route)}
+#croquisPanel .rt.on .dot{background:var(--route);box-shadow:0 0 8px var(--route)}
+#croquisPanel .rt small{color:var(--mute);margin-left:auto;white-space:nowrap}
+#croquisPanel .row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+#croquisPanel .row label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);flex:1;min-width:100px}
+#croquisPanel select,#croquisPanel input[type=number],#croquisPanel input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 8px;min-height:36px;width:100%;font-size:16px}
+#croquisPanel .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#croquisPanel .quick .btn{padding:8px 4px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1}
+#croquisPanel .quick .btn b{font-size:17px}
+#croquisPanel .quick .t45{color:var(--a45)}
+#croquisPanel .quick .t90{color:var(--a90)}
+#croquisPanel .quick .t135{color:var(--a135)}
+#croquisPanel .quick .t180{color:var(--a180)}
+#croquisPanel .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#croquisPanel .st{display:grid;grid-template-columns:26px 1fr 84px auto;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:var(--r);border-left:4px solid var(--c,var(--route))}
+#croquisPanel .st.sel{border-color:var(--sel);border-left-color:var(--c,var(--route))}
+#croquisPanel .st .n{color:var(--mute);font-size:12px;text-align:center}
+#croquisPanel .st .lbl{font-size:13px;cursor:pointer}
+#croquisPanel .st .lbl small{display:block;color:var(--mute);font-size:11px}
+#croquisPanel .st input{padding:5px 6px;min-height:32px}
+#croquisPanel .ops{display:flex;gap:2px}
+#croquisPanel .ops button{background:none;border:0;color:var(--mute);cursor:pointer;width:28px;height:30px;border-radius:6px}
+#croquisPanel .ops button:hover{color:var(--ink);background:var(--line)}
+#croquisPanel .ops button:disabled{opacity:.3;cursor:default;background:none}
+#croquisPanel .pl{display:grid;grid-template-columns:14px 1fr 132px auto;gap:6px;align-items:center}
+#croquisPanel .pl .sq{width:12px;height:12px;border:2.5px solid var(--point);border-radius:2px}
+#croquisPanel .pl .sq.fx{background:var(--point)}
+#croquisPanel .pl input,#croquisPanel .pl select{min-height:32px;padding:4px 6px;font-size:14px}
+#croquisPanel .pl small{grid-column:2/-1;color:var(--mute);font-size:11px;margin-top:-4px}
+#croquisPanel .legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px;color:var(--mute)}
+#croquisPanel .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#croquisPanel .sum{font-size:12px;color:var(--mute);margin:6px 0 0}
+#croquisPanel .sum b{color:var(--ink)}
+#croquisPanel .box{padding:10px;border:1px dashed var(--line);border-radius:var(--r)}
+#croquisPanel .chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0}
+#croquisPanel .chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 10px;font-size:12px}
+#croquisPanel .chip button{background:none;border:0;color:var(--mute);cursor:pointer;width:22px;height:22px;border-radius:50%}
+#croquisPanel .chip.static{padding:2px 10px}
+#croquisPanel .arrow{color:var(--mute);font-size:12px}
+#croquisPanel .mi{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+#croquisPanel .mi .top{display:flex;gap:6px;align-items:center}
+#croquisPanel .mi .top b{flex:1}
+#croquisPanel .plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+#croquisPanel .plan li{display:flex;gap:8px;align-items:baseline;font-size:13px;padding:5px 8px;border-left:3px solid var(--plan);background:color-mix(in srgb,var(--plan) 6%,transparent);border-radius:0 6px 6px 0}
+#croquisPanel .plan li.al{border-left-color:var(--aot)}
+#croquisPanel .plan li.stop{border-left-color:var(--point);font-weight:600}
+#croquisPanel .plan li.pass{border-left-style:dashed;color:var(--mute);font-size:12px}
+#croquisPanel .hint{margin-top:8px;padding:8px 10px;border:1px dashed var(--warn);border-radius:var(--r);font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:6px}
+#croquisPanel .alt .plan li{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 6%,transparent)}
+#croquisPanel .plan li small{color:var(--mute);margin-left:auto;white-space:nowrap}
+#croquisPanel .tag{font-size:10px;padding:1px 6px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);margin-left:4px}
+#croquisPanel .err{color:var(--bad);font-size:13px}
+#croquisPanel .cq-map{position:relative;overflow:hidden}
+#croquisPanel svg{width:100%;height:100%;display:block;touch-action:none;user-select:none}
+#croquisPanel .hud{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+#croquisPanel .hud .btn{background:var(--panel)}
+#croquisPanel .status{position:absolute;right:12px;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--mute);max-width:62%}
+#croquisPanel .status b{color:var(--ink)}
+#croquisPanel .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;transition:opacity .2s,transform .2s;pointer-events:none;z-index:9}
+#croquisPanel .toast.show{opacity:1;transform:translate(-50%,0)}
+#croquisPanel dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(420px,92vw)}
+#croquisPanel dialog::backdrop{background:rgba(0,0,0,.55)}
+#croquisPanel dialog h3{margin:0 0 4px;font-size:16px}
+#croquisPanel dialog .row{margin-top:10px}
+#croquisPanel svg text{font-family:inherit}
+#croquisPanel .seg{cursor:pointer}
+/* control de potencia tipo volumen */
+#croquisPanel{--ok:#39ff14;--mid:#ffe600;--hot:#ff1f5a}
+body.theme-light #croquisPanel{--ok:#12b300;--mid:#c99700;--hot:#ff0044}
+#croquisPanel .vol{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);transition:border-color .2s,background-color .2s,box-shadow .2s}
+#croquisPanel .vol .pm{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:none;cursor:pointer;font-size:18px;flex:none}
+#croquisPanel .vol .bars{display:flex;align-items:flex-end;gap:3px;height:34px;flex:1;cursor:pointer;touch-action:none}
+#croquisPanel .vol .bars i{flex:1;min-width:4px;border-radius:2px;background:var(--line);transition:background-color .12s,box-shadow .12s}
+#croquisPanel .vol .bars i.on{background:var(--c)}
+#croquisPanel .vol .bars i.on.hot{box-shadow:0 0 6px var(--hot)}
+#croquisPanel .vol .bars i.lim{outline:1px dashed var(--mute);outline-offset:1px}
+#croquisPanel .vol output{min-width:58px;text-align:right;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ok);text-shadow:0 0 10px color-mix(in srgb,var(--ok) 60%,transparent)}
+#croquisPanel .vol.mid output{color:var(--mid);text-shadow:0 0 10px color-mix(in srgb,var(--mid) 60%,transparent)}
+#croquisPanel .vol.over{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 14%,var(--bg));box-shadow:0 0 0 1px var(--hot),0 0 18px color-mix(in srgb,var(--hot) 45%,transparent)}
+#croquisPanel .vol.over output{color:var(--hot);text-shadow:0 0 12px var(--hot)}
+#croquisPanel .volwarn{font-size:12px;color:var(--hot);margin:6px 0 0;font-weight:600}
+#croquisPanel .pw{font-weight:700;color:var(--ok)}
+#croquisPanel .pw.mid{color:var(--mid)}
+#croquisPanel .pw.over{color:var(--hot);text-shadow:0 0 8px var(--hot)}
+#croquisPanel button.pw{background:none;border:0;padding:0;cursor:pointer;font:inherit;font-weight:700;text-decoration:underline dotted}
+/* calibración por potencia */
+.cg{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+#croquisPanel .cg.over{border-color:var(--hot);box-shadow:0 0 12px color-mix(in srgb,var(--hot) 35%,transparent)}
+#croquisPanel .cg>.hd{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;background:none;border:0;cursor:pointer;text-align:left}
+#croquisPanel .cg>.hd .car{display:inline-block;width:14px;color:var(--mute);transition:transform .2s}
+#croquisPanel .cg.open>.hd .car{transform:rotate(90deg)}
+#croquisPanel .cg>.hd small{margin-left:auto;color:var(--mute)}
+#croquisPanel .cg .bd{padding:0 10px 10px;display:flex;flex-direction:column;gap:6px}
+#croquisPanel .cr{display:grid;grid-template-columns:1fr 1fr 30px;gap:6px;align-items:center}
+#croquisPanel .cr input{min-height:32px;padding:4px 6px}
+#croquisPanel .cr.head{font-size:11px;color:var(--mute)}
+#croquisPanel .ctab{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+#croquisPanel .ctab th,#croquisPanel .ctab td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
+#croquisPanel .ctab th:first-child,#croquisPanel .ctab td:first-child{text-align:left}
+#croquisPanel .ctab th{color:var(--mute);font-weight:600}
+#croquisPanel .est{font-size:10px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:0 6px;margin-left:4px}
+@media (max-width:820px){
+#croquisPanel .cq-wrap{grid-template-columns:1fr;grid-template-rows:auto 46vh auto;height:auto;min-height:0}
+#croquisPanel .cq-map{grid-row:2;border-bottom:1px solid var(--line)}
+#croquisPanel .cq-side{grid-row:3;border-right:0;overflow:visible}
+#croquisPanel .cq-map{position:sticky;top:0;z-index:2;background:var(--bg)}
+}
+@media (prefers-reduced-motion:reduce){
+#croquisPanel *{transition:none!important}
+}
+/* reinicio frente a los estilos generales de app.css */
+#croquisPanel button{box-shadow:none;background-image:none;font-family:inherit;letter-spacing:normal;text-transform:none;filter:none;transform:none;color:inherit;line-height:1.2}
+#croquisPanel button:active:not(:disabled){box-shadow:none;transform:scale(.97)}
+#croquisPanel input,#croquisPanel select{box-shadow:none;color:var(--ink);background-color:var(--bg)}
+#croquisPanel h1,#croquisPanel h2,#croquisPanel h3{font-family:inherit;letter-spacing:normal}
+#croquisPanel p{color:inherit}
+#croquisPanel label{margin:0}
+#croquisPanel .cq-head h1{font-size:15px;color:var(--route);text-shadow:0 0 10px color-mix(in srgb,var(--route) 50%,transparent)}
+#croquisPanel .cq-sync{font-size:12px;color:var(--mute);width:100%;order:9}
+#croquisPanel .cq-sync.warn{color:var(--warn)}
+#croquisPanel .app-box{border-color:var(--plan)}
+#croquisPanel .app-box h2{color:var(--plan)}
+
+/* 4.7.1 · navegación del croquis, pantalla completa y modo Independiente */
+body.independent #croquisPanel{display:none!important}
+#croquisPanel .cq-map{min-height:280px}
+#croquisPanel .cq-map svg{cursor:grab}
+#croquisPanel .cq-map.cq-full{position:fixed!important;inset:0;z-index:1000;height:100dvh!important;width:100vw;border:0;background:var(--bg)}
+#croquisPanel .cq-map.cq-full .hud{bottom:max(12px,env(safe-area-inset-bottom))}
+#croquisPanel .cq-map.cq-full .status{top:max(12px,env(safe-area-inset-top))}
+#croquisPanel .hud .btn{min-width:40px}
+#croquisPanel .toast{z-index:1100}
+body.cq-noscroll{overflow:hidden}
+@media (max-width:820px){#croquisPanel .cq-wrap{grid-template-rows:auto 52vh auto}}
+#croquisPanel .zoombox{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}
+#croquisPanel .zoombox .btn{width:44px;height:44px;padding:0;font-size:20px;background:var(--panel)}
+@media (max-width:820px){#croquisPanel .hud{gap:6px;left:8px;bottom:8px;right:64px}#croquisPanel .hud .btn{padding:6px 9px;min-height:34px;font-size:13px}}
+
+/* 4.8 · apartados plegables y textos más compactos */
+#croquisPanel .cq-side{gap:10px}
+#croquisPanel .cq-side > section > h2{cursor:pointer;display:flex;align-items:center;gap:6px;margin:0 0 6px;padding:6px 0;user-select:none}
+#croquisPanel .cq-side > section > h2::before{content:'▾';color:var(--mute);font-size:12px;width:12px;transition:transform .15s}
+#croquisPanel .cq-side > section.shut > h2::before{transform:rotate(-90deg)}
+#croquisPanel .cq-side > section.shut > :not(h2){display:none!important}
+#croquisPanel .cq-side > section{border-bottom:1px solid var(--line);padding-bottom:8px}
+#croquisPanel .st.nomove{opacity:.8}
+#croquisPanel .st.nomove .lbl{font-style:italic}
+
+/* 4.9 · Croquis en el tema crema: plano marfil, rutas celestes, puntos grafito. */
+body.theme-cream #croquisPanel{
+  --bg:#f7f2e8;--panel:#fbf8f1;--line:#e2d8c6;--ink:#2f343b;--mute:#6f767f;--ghost:#d3c9b6;--grid:#efe7d8;--grid2:#e2d6c1;
+  --route:#2a93c4;--plan:#d9822b;--point:#3a4048;--sel:#1f6f94;--warn:#c7772a;--bad:#c0493b;
+  --a45:#c9a227;--a90:#2a93c4;--a135:#d9822b;--a180:#b85c9e;--aot:#7d6bc2;
+  --ok:#5bb8e0;--mid:#e0a46c;--hot:#d0574a;color-scheme:light}
+body.theme-cream #croquisPanel .cq-wrap{border-radius:22px;border-color:#efe6d6;box-shadow:6px 6px 14px #d6cab4aa,-6px -6px 14px #ffffffcc}
+body.theme-cream #croquisPanel .btn{background:#fffdf8;border-radius:12px;box-shadow:3px 3px 8px #d6cab4aa,-3px -3px 8px #ffffffd9}
+body.theme-cream #croquisPanel .btn:active{box-shadow:inset 3px 3px 7px #d9ceb9,inset -3px -3px 7px #fff}
+body.theme-cream #croquisPanel .btn.pri{background:linear-gradient(#6cc2e7,#46a9d8);border-color:#3f9ccb;color:#fff}
+body.theme-cream #croquisPanel .cq-head h1{font-family:"Noto Serif",Georgia,serif;font-weight:600}
+body.theme-cream #croquisPanel h2{font-family:"Noto Serif",Georgia,serif;font-weight:600;color:#3a4048}
+/* 4.9 · celulares angostos o con letra grande: nada se sale por la derecha */
+@media(max-width:580px){#croquisPanel .cq-wrap{grid-template-columns:minmax(0,1fr)}#croquisPanel .cq-head select{min-width:0;max-width:100%}#croquisPanel .cq-side,#croquisPanel .cq-head{min-width:0;max-width:100%}#croquisPanel .cq-sync{white-space:normal;min-width:0}}
+
+/* ---------- 4.9.4 · Mapa visual del piso 6 (sobre el plano real) ---------- */
+#croquisPanel .mapa-card{background:var(--steel-1,#fbf8f1);border:1px solid #efe6d6;border-radius:22px;box-shadow:6px 6px 14px #d6cab4aa,-6px -6px 14px #ffffffcc;padding:12px;margin-bottom:16px}
+#croquisPanel .mapa-scroll{overflow-x:auto;overflow-y:hidden;border-radius:16px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;background:#e9e2d3}
+#croquisPanel #mapaSvg{display:block;width:max(100%,680px);height:auto;aspect-ratio:730/312}
+#croquisPanel .mp-halo{fill:none;stroke:#ffffff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+#croquisPanel .mp-line{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#croquisPanel .mp-line.pick{stroke:#d0574a}#croquisPanel .mp-line.guide{stroke:#2a93c4}#croquisPanel .mp-line.back{stroke:#3a4048}#croquisPanel .mp-line.cancel{stroke:#d9822b}
+#croquisPanel .mp-dot{fill:#fffdf8;stroke:#3a4048;stroke-width:2;cursor:pointer}
+#croquisPanel .mp-pin{fill:#2a93c4;stroke:#fff;stroke-width:3}
+#croquisPanel .mp-tag{fill:#fffdf8;stroke:#2a93c4;stroke-width:1.5}
+#croquisPanel .mp-tag-text{font:700 11px Roboto,system-ui,sans-serif;fill:#1f6f94}
+#croquisPanel .mp-base{fill:#d9822b;stroke:#fff;stroke-width:2.5}
+#croquisPanel .mp-user{fill:#fffdf8;stroke:#d0574a;stroke-width:3}
+#croquisPanel .mp-small{font:700 10px Roboto,system-ui,sans-serif;fill:#3a4048;paint-order:stroke;stroke:#fffdf8;stroke-width:3}
+#croquisPanel .mp-rogy{fill:#3a4048;stroke:#5bb8e0;stroke-width:3}
+#croquisPanel .mapa-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 4px 4px;font-size:12px;color:#5a616a}
+#croquisPanel .lg:before{content:'';display:inline-block;width:18px;height:4px;border-radius:3px;margin-right:6px;vertical-align:middle}
+#croquisPanel .lg.pick:before{background:#d0574a}#croquisPanel .lg.guide:before{background:#2a93c4}
+#croquisPanel .lg.back:before{background:repeating-linear-gradient(90deg,#3a4048 0 5px,transparent 5px 9px)}#croquisPanel .lg.cancel:before{background:repeating-linear-gradient(90deg,#d9822b 0 3px,transparent 3px 8px)}
+#croquisPanel .mapa-chips{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 10px;scrollbar-width:thin}
+#croquisPanel .mapa-chip{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 14px;min-height:48px;border-radius:14px;text-align:left}
+#croquisPanel .mapa-chip b{font-size:14px;white-space:nowrap}#croquisPanel .mapa-chip small{font-size:12px;opacity:.75;font-weight:500}
+#croquisPanel .mapa-chip[aria-pressed=true]{background:#dcedf5;border-color:#a9d4e8;color:#1f6f94;box-shadow:inset 3px 3px 7px #c9dbe4,inset -3px -3px 7px #fff}
+#croquisPanel .mapa-info{padding:4px 4px 2px}
+#croquisPanel .mapa-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#croquisPanel .mapa-title h2{margin:2px 0;font-size:24px;line-height:1.15;overflow-wrap:anywhere}
+#croquisPanel .mapa-title button{flex:none;min-height:48px;padding:10px 16px;border-radius:999px}
+#croquisPanel .mapa-meters{margin:2px 0 8px;font-size:15px}
+#croquisPanel .mapa-phases{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+#croquisPanel .mapa-phases button{min-height:40px;padding:6px 12px;border-radius:999px;font-size:13px}
+#croquisPanel .mapa-phases button[aria-pressed=true]{background:#dcedf5;border-color:#a9d4e8;color:#1f6f94}
+#croquisPanel .mapa-sub{font-size:15px;margin:6px 0 4px}
+#croquisPanel .mapa-steps{margin:0 0 10px;padding-left:22px;display:grid;gap:4px;font-size:15px;color:#3a4048}
+#croquisPanel .mapa-app{font-size:14px;margin:6px 0}#croquisPanel .mapa-app.ok{color:#1f6f94}#croquisPanel .mapa-app.todo{color:#9a5a1f}
+#croquisPanel .cq-adv{border:1px solid #efe6d6;border-radius:20px;background:var(--steel-1,#fbf8f1);margin-top:6px}
+#croquisPanel .cq-adv>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;min-height:60px}
+#croquisPanel .cq-adv>summary::-webkit-details-marker{display:none}
+#croquisPanel .cq-adv>summary b{display:block;font-size:16px}#croquisPanel .cq-adv>summary small{display:block;font-size:12px;opacity:.75}
+#croquisPanel .cq-adv>summary:after{content:'›';margin-left:auto;font-size:24px;opacity:.6;transition:transform .2s}
+#croquisPanel .cq-adv[open]>summary:after{transform:rotate(90deg)}
+#croquisPanel .cq-adv>.cq-wrap{margin:0 8px 8px}
+@media(prefers-reduced-motion:reduce){#croquisPanel .cq-adv>summary:after{transition:none}}
+#croquisPanel .mapa-title button,#croquisPanel #mapaLoad{background:linear-gradient(#6cc2e7,#46a9d8);border:1px solid #3f9ccb;color:#fff;font-weight:600;box-shadow:0 4px 12px #46a9d844}
+#croquisPanel #mapaLoad{min-height:52px;border-radius:999px;font-size:16px;margin-top:6px}
+@media(max-width:420px){#croquisPanel .mapa-phases{gap:4px}#croquisPanel .mapa-phases button{padding:6px 10px;font-size:12px;min-height:38px}#croquisPanel .mapa-title h2{font-size:22px}#croquisPanel .mapa-title button{padding:8px 12px}}
+/* 4.9.8 · el mapa ya no se desliza: se encuadra solo al recorrido elegido */
+#croquisPanel .mapa-scroll{overflow:hidden;background:#dff1fb}
+#croquisPanel #mapaSvg{width:100%;aspect-ratio:16/10;height:auto}
+@media(min-width:700px){#croquisPanel #mapaSvg{aspect-ratio:2/1}}
+#croquisPanel .mp-line,#croquisPanel .mp-halo{vector-effect:non-scaling-stroke}
+#croquisPanel .mp-halo{stroke-width:10}#croquisPanel .mp-line{stroke-width:5.5}
+/* 4.9.10 · selector de ambiente del mapa y plano pequeño de otros ambientes (p. ej. la casa) */
+#croquisPanel .mapa-env{display:flex;align-items:center;gap:10px;margin:0 2px 10px;font-size:14px;color:#5a616a}
+#croquisPanel .mapa-env select{flex:1;min-width:0;min-height:44px;border-radius:12px;padding:6px 10px;font-size:15px;background:#f4eee2;border:1px solid #e2d8c6;color:#2f343b}
+#croquisPanel .mp-floor{fill:#fbf8f1}
+#croquisPanel .mp-grid{stroke:#e9e1d2;stroke-width:1;vector-effect:non-scaling-stroke}
+#croquisPanel .mp-wall{fill:none;stroke:#8d8576;stroke-width:6;vector-effect:non-scaling-stroke}
+#croquisPanel .mp-ctx{fill:none;stroke:#cfc6b4;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#croquisPanel .mp-scale line{stroke:#5a616a;stroke-width:3;vector-effect:non-scaling-stroke}#croquisPanel .mp-scale text{font:700 11px Roboto,system-ui,sans-serif;fill:#5a616a}
+#croquisPanel .mapa-title h2{text-transform:none;letter-spacing:0}

@@ -1,0 +1,36 @@
+# --- Secretos y datos privados (nunca subir) ---
+/Firma_privada/
+*.keystore
+*.jks
+local.properties
+/build/
+/.claude/settings.local.json
+
+# --- Archivos generados al compilar ---
+.gradle/
+/Android/.gradle/
+/Android/build/
+/Android/app/build/
+/Android/.idea/
+/Android/captures/
+*.apk
+*.aab
+*.class
+*.obj
+*.exe
+*.pdb
+__pycache__/
+
+# --- Respaldos locales y material pesado de la presentación ---
+/Respaldo_antes_*/
+/Presentacion_ROGY/
+
+# --- Sistema ---
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Archivos de trabajo con Claude (se quedan solo en esta PC) ---
+/.claude/
+/CLAUDE.md
+/PROMPT_inicio_Claude_Code.md

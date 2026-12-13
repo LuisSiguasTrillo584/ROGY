@@ -1,0 +1,229 @@
+/* "Acerca de" (Kit_Acerca_de de Caserito) con los colores de ROGY 4.9: marfil, celeste y grafito, relieve suave.
+   Cambia los colores aquí; todo lo demás se adapta. */
+
+@font-face {
+  font-family: "Playfair Display";
+  src: url("fuentes/PlayfairDisplay-Variable.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+.acerca {
+  --acerca-fondo: #fbf8f1;     /* marfil (tarjetas de ROGY) */
+  --acerca-texto: #3a4048;     /* grafito */
+  --acerca-suave: #5a616a;     /* gris plata oscuro */
+  --acerca-acento: #5bb8e0;    /* celeste */
+  --acerca-acento-fuerte: #1f6f94;
+  --acerca-tarjeta: #fffdf8;
+  --acerca-linea: rgba(58, 64, 72, 0.16);
+  --acerca-relieve: 3px 3px 8px #d6cab4aa, -3px -3px 8px #ffffffd9;
+
+  box-sizing: border-box;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 32px 20px 40px;
+  background: var(--acerca-fondo);
+  color: var(--acerca-texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-align: center;
+  line-height: 1.45;
+}
+
+.acerca *,
+.acerca *::before,
+.acerca *::after {
+  box-sizing: inherit;
+}
+
+.acerca__icono {
+  width: 112px;
+  height: 112px;
+  border-radius: 28px;
+  object-fit: cover;
+}
+
+.acerca__app {
+  margin: 16px 0 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 1.1;
+}
+
+.acerca__descripcion {
+  margin: 6px 0 0;
+  color: var(--acerca-suave);
+  font-size: 15px;
+}
+
+.acerca__version {
+  margin: 6px 0 0;
+  color: var(--acerca-suave);
+  font-size: 14px;
+}
+
+/* "Desarrollado por" entre dos líneas finas. */
+.acerca__separador {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 32px 0;
+  color: var(--acerca-suave);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.acerca__separador::before,
+.acerca__separador::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--acerca-linea);
+}
+
+.acerca__emblema {
+  width: 136px;
+  height: 136px;
+  object-fit: contain;
+}
+
+.acerca__autor {
+  margin: 24px 0 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.acerca__titulo {
+  margin: 4px 0 0;
+  color: var(--acerca-suave);
+  font-size: 15px;
+}
+
+/* Botón del correo: tocar abre el correo. */
+.acerca .acerca__correo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 48px;
+  margin-top: 24px;
+  padding: 8px 24px;
+  border: 1px solid var(--acerca-linea);
+  border-radius: 999px;
+  background: var(--acerca-tarjeta);
+  box-shadow: var(--acerca-relieve);
+  color: var(--acerca-texto);
+  font: inherit;
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* El correo nunca se parte en dos líneas: si no cabe, se achica. */
+.acerca .acerca__correo span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.acerca .acerca__boton-texto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 6px 12px;
+  border: 0;
+  background: none;
+  color: var(--acerca-suave);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.acerca__codigo {
+  margin-top: 32px;
+}
+
+.acerca__codigo h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.acerca__codigo p {
+  margin: 4px 0 12px;
+  color: var(--acerca-suave);
+  font-size: 15px;
+}
+
+.acerca .acerca__enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 20px;
+  border: 1px solid #3f9ccb;
+  border-radius: 999px;
+  background: linear-gradient(#6cc2e7, #46a9d8);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px #46a9d844;
+  font: inherit;
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.acerca__direccion {
+  display: block;
+  margin-top: 6px;
+  color: var(--acerca-suave);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.acerca__derechos {
+  margin: 32px 0 0;
+  color: var(--acerca-suave);
+  font-size: 13px;
+}
+
+.acerca__aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--acerca-texto);
+  color: var(--acerca-fondo);
+  font-size: 15px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.acerca__aviso.visible {
+  opacity: 1;
+}
+
+.acerca :focus-visible {
+  outline: 3px solid var(--acerca-acento);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acerca__aviso {
+    transition: none;
+  }
+}
+
+/* ROGY: «Copiar correo» en celeste, ícono con relieve */
+.acerca .acerca__boton-texto { color: var(--acerca-acento-fuerte); }
+.acerca__icono { box-shadow: var(--acerca-relieve); }
+.acerca__separador { color: var(--acerca-suave); }
